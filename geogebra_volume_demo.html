@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旋转体体积计算 - 交互式教学演示</title>
+    <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 25px;
+            padding: 25px;
+            min-height: 600px;
+        }
+
+        .geogebra-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+        }
+
+        .geogebra-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        #geogebra-container {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            height: fit-content;
+        }
+
+        .control-section {
+            margin-bottom: 25px;
+        }
+
+        .control-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #4facfe;
+        }
+
+        .step-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .slider-container {
+            margin: 15px 0;
+        }
+
+        .slider-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4facfe;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4facfe;
+            cursor: pointer;
+            border: none;
+        }
+
+        .step-indicator {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4facfe;
+        }
+
+        .step-indicator .current-step {
+            font-weight: bold;
+            color: #4facfe;
+            font-size: 1.1rem;
+        }
+
+        .formula-display {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 2px solid #e9ecef;
+        }
+
+        .formula-display h5 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .formula {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            line-height: 1.6;
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .result-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .concept-explanation {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        .concept-explanation h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .concept-explanation p {
+            line-height: 1.6;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 500px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔄 旋转体体积计算 - 交互式教学演示</h1>
+            <p>曲线 y = x^(3/2) 与直线 x = 4, y = 0 所围成的图形绕 y 轴旋转的体积</p>
+        </div>
+
+        <div class="main-content">
+            <div class="geogebra-section">
+                <h3>📊 三维可视化演示</h3>
+                <div id="geogebra-container">
+                    <div class="loading">正在加载 GeoGebra...</div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="step-indicator">
+                    <div class="current-step" id="step-title">步骤 1: 建立坐标系和曲线</div>
+                    <div id="step-description">首先在坐标系中画出曲线 y = x^(3/2) 和边界线</div>
+                </div>
+
+                <div class="control-section">
+                    <h4>🎛️ 演示控制</h4>
+                    <div class="step-controls">
+                        <button class="btn btn-primary" id="prevStep">⬅️ 上一步</button>
+                        <button class="btn btn-primary" id="nextStep">下一步 ➡️</button>
+                    </div>
+                    <div class="step-controls">
+                        <button class="btn btn-secondary" id="resetDemo">🔄 重置</button>
+                        <button class="btn btn-secondary" id="playAnimation">▶️ 播放动画</button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h4>📐 参数调节</h4>
+                    <div class="slider-container">
+                        <label class="slider-label">上边界 (x = a): <span id="upperBoundValue">4</span></label>
+                        <input type="range" class="slider" id="upperBoundSlider" min="1" max="8" value="4" step="0.5">
+                    </div>
+                    <div class="slider-container">
+                        <label class="slider-label">旋转角度: <span id="rotationValue">360°</span></label>
+                        <input type="range" class="slider" id="rotationSlider" min="0" max="360" value="360" step="10">
+                    </div>
+                </div>
+
+                <div class="formula-display">
+                    <h5>💡 当前公式</h5>
+                    <div class="formula" id="currentFormula">
+                        V = π ∫[0 to 8] (4)² - (y^(2/3))² dy
+                    </div>
+                </div>
+
+                <div class="result-display">
+                    <div>计算结果</div>
+                    <div class="result-value" id="volumeResult">V ≈ 804.25</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="concept-explanation">
+            <h3>🎯 核心概念解释</h3>
+            <p><strong>旋转体体积（盘状法）：</strong>当平面图形绕坐标轴旋转时，我们可以用定积分来计算所得立体的体积。</p>
+            
+            <p><strong>解题步骤：</strong></p>
+            <p>1. <span class="highlight">建立积分</span>：图形绕y轴旋转，用y作为积分变量</p>
+            <p>2. <span class="highlight">确定积分区间</span>：从 y = 0 到 y = 8 (因为当 x = 4 时，y = 4^(3/2) = 8)</p>
+            <p>3. <span class="highlight">建立被积函数</span>：V = π ∫[0 to 8] (R²(y) - r²(y)) dy，其中 R(y) = 4，r(y) = y^(2/3)</p>
+            <p>4. <span class="highlight">计算定积分</span>：V = π ∫[0 to 8] (16 - y^(4/3)) dy = π [16y - (3/7)y^(7/3)]₀⁸</p>
+        </div>
+    </div>
+
+    <script>
+        // GeoGebra 配置参数
+        var parameters = {
+            "appName": "3d",
+            "width": 600,
+            "height": 500,
+            "showToolBar": true,
+            "showAlgebraInput": false,
+            "showMenuBar": false,
+            "allowStyleBar": true,
+            "enable3d": true,
+            "perspective": "O",
+            "appletOnLoad": function(api) {
+                window.ggbApp = api;
+                initializeDemo();
+            },
+            "language": "zh-CN"
+        };
+
+        // 创建GeoGebra应用实例
+        var applet = new GGBApplet(parameters, true);
+        
+        // 页面加载完成后注入GeoGebra
+        window.onload = function() {
+            applet.inject('geogebra-container');
+        };
+
+        // 演示状态管理
+        let currentStep = 0;
+        let isAnimating = false;
+        
+        const steps = [
+            {
+                title: "步骤 1: 建立坐标系和曲线",
+                description: "在坐标系中画出曲线 y = x^(3/2) 和边界线 x = 4, y = 0",
+                formula: "y = x^(3/2), x ∈ [0, 4]"
+            },
+            {
+                title: "步骤 2: 确定旋转轴",
+                description: "图形将绕 y 轴旋转，形成旋转体",
+                formula: "旋转轴: y 轴"
+            },
+            {
+                title: "步骤 3: 建立积分表达式",
+                description: "使用盘状法建立体积积分公式",
+                formula: "V = π ∫[0 to 8] (R²(y) - r²(y)) dy"
+            },
+            {
+                title: "步骤 4: 确定外半径和内半径",
+                description: "外半径 R(y) = 4，内半径 r(y) = y^(2/3)",
+                formula: "R(y) = 4, r(y) = y^(2/3)"
+            },
+            {
+                title: "步骤 5: 计算定积分",
+                description: "计算 V = π ∫[0 to 8] (16 - y^(4/3)) dy",
+                formula: "V = π ∫[0 to 8] (16 - y^(4/3)) dy"
+            },
+            {
+                title: "步骤 6: 最终结果",
+                description: "V = π [16y - (3/7)y^(7/3)]₀⁸ ≈ 804.25",
+                formula: "V = π [16y - (3/7)y^(7/3)]₀⁸ ≈ 804.25"
+            }
+        ];
+
+        // 初始化演示
+        function initializeDemo() {
+            try {
+                if (window.ggbApp) {
+                    // 设置3D视角
+                    window.ggbApp.setPerspective('T');
+                    
+                    // 创建曲线 y = x^(3/2)
+                    window.ggbApp.evalCommand('f(x) = x^(3/2)');
+                    window.ggbApp.evalCommand('Curve(t, f(t), t, 0, 4)');
+                    
+                    // 创建边界线
+                    window.ggbApp.evalCommand('x = 4');
+                    window.ggbApp.evalCommand('y = 0');
+                    
+                    // 创建旋转体
+                    createRotationSurface();
+                    
+                    // 设置颜色和样式
+                    setupColors();
+                    
+                    updateStepDisplay();
+                    
+                    console.log("GeoGebra 演示初始化完成");
+                }
+            } catch (error) {
+                console.error("初始化GeoGebra时出错:", error);
+            }
+        }
+
+        // 创建旋转面
+        function createRotationSurface() {
+            try {
+                // 创建参数曲面表示旋转体
+                window.ggbApp.evalCommand('Surface(4*cos(v), u, 4*sin(v), u, 0, 8, v, 0, 2π)'); // 外表面
+                window.ggbApp.evalCommand('Surface((u^(2/3))*cos(v), u, (u^(2/3))*sin(v), u, 0, 8, v, 0, 2π)'); // 内表面
+                
+                // 添加底面和顶面
+                window.ggbApp.evalCommand('Surface(r*cos(θ), 0, r*sin(θ), r, 0, 4, θ, 0, 2π)'); // 底面
+                window.ggbApp.evalCommand('Surface(r*cos(θ), 8, r*sin(θ), r, 4, 4, θ, 0, 2π)'); // 顶面
+                
+            } catch (error) {
+                console.error("创建旋转面时出错:", error);
+            }
+        }
+
+        // 设置颜色和样式
+        function setupColors() {
+            try {
+                // 设置对象颜色和透明度
+                window.ggbApp.setColor('f', 255, 0, 0); // 红色曲线
+                window.ggbApp.setLineThickness('f', 3);
+                
+                // 设置3D对象的颜色和透明度
+                window.ggbApp.setColor('Surface1', 100, 150, 255); // 外表面蓝色
+                window.ggbApp.setColor('Surface2', 255, 100, 100); // 内表面红色
+                window.ggbApp.setColor('Surface3', 200, 200, 200); // 底面灰色
+                window.ggbApp.setColor('Surface4', 200, 200, 200); // 顶面灰色
+                
+            } catch (error) {
+                console.error("设置颜色时出错:", error);
+            }
+        }
+
+        // 更新步骤显示
+        function updateStepDisplay() {
+            const stepTitle = document.getElementById('step-title');
+            const stepDescription = document.getElementById('step-description');
+            const currentFormula = document.getElementById('currentFormula');
+            
+            if (currentStep >= 0 && currentStep < steps.length) {
+                stepTitle.textContent = steps[currentStep].title;
+                stepDescription.textContent = steps[currentStep].description;
+                currentFormula.textContent = steps[currentStep].formula;
+            }
+            
+            // 更新按钮状态
+            document.getElementById('prevStep').disabled = currentStep === 0;
+            document.getElementById('nextStep').disabled = currentStep === steps.length - 1;
+        }
+
+        // 事件监听器
+        document.addEventListener('DOMContentLoaded', function() {
+            // 上一步按钮
+            document.getElementById('prevStep').addEventListener('click', function() {
+                if (currentStep > 0) {
+                    currentStep--;
+                    updateStepDisplay();
+                    updateVisualization();
+                }
+            });
+
+            // 下一步按钮
+            document.getElementById('nextStep').addEventListener('click', function() {
+                if (currentStep < steps.length - 1) {
+                    currentStep++;
+                    updateStepDisplay();
+                    updateVisualization();
+                }
+            });
+
+            // 重置按钮
+            document.getElementById('resetDemo').addEventListener('click', function() {
+                currentStep = 0;
+                updateStepDisplay();
+                if (window.ggbApp) {
+                    window.ggbApp.reset();
+                    setTimeout(initializeDemo, 500);
+                }
+            });
+
+            // 播放动画按钮
+            document.getElementById('playAnimation').addEventListener('click', function() {
+                if (!isAnimating) {
+                    playStepAnimation();
+                }
+            });
+
+            // 上边界滑块
+            document.getElementById('upperBoundSlider').addEventListener('input', function() {
+                const value = parseFloat(this.value);
+                document.getElementById('upperBoundValue').textContent = value;
+                updateUpperBound(value);
+            });
+
+            // 旋转角度滑块
+            document.getElementById('rotationSlider').addEventListener('input', function() {
+                const value = parseInt(this.value);
+                document.getElementById('rotationValue').textContent = value + '°';
+                updateRotationAngle(value);
+            });
+        });
+
+        // 更新可视化
+        function updateVisualization() {
+            if (!window.ggbApp) return;
+            
+            try {
+                // 根据当前步骤显示不同的元素
+                switch(currentStep) {
+                    case 0:
+                        // 只显示2D曲线
+                        window.ggbApp.setVisible('f', true);
+                        break;
+                    case 1:
+                        // 显示旋转轴
+                        window.ggbApp.evalCommand('Line((0,0,0), (0,1,0))');
+                        break;
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                        // 显示完整的旋转体
+                        window.ggbApp.setVisible('Surface1', true);
+                        window.ggbApp.setVisible('Surface2', true);
+                        window.ggbApp.setVisible('Surface3', true);
+                        window.ggbApp.setVisible('Surface4', true);
+                        break;
+                }
+            } catch (error) {
+                console.error("更新可视化时出错:", error);
+            }
+        }
+
+        // 播放步骤动画
+        function playStepAnimation() {
+            if (isAnimating) return;
+            
+            isAnimating = true;
+            const button = document.getElementById('playAnimation');
+            button.textContent = '⏸️ 暂停动画';
+            
+            let step = 0;
+            const interval = setInterval(() => {
+                if (step >= steps.length) {
+                    clearInterval(interval);
+                    isAnimating = false;
+                    button.textContent = '▶️ 播放动画';
+                    return;
+                }
+                
+                currentStep = step;
+                updateStepDisplay();
+                updateVisualization();
+                step++;
+            }, 2000);
+        }
+
+        // 更新上边界
+        function updateUpperBound(value) {
+            if (!window.ggbApp) return;
+            
+            try {
+                // 重新定义曲线的定义域
+                window.ggbApp.evalCommand(`Curve(t, t^(3/2), t, 0, ${value})`);
+                
+                // 更新边界线
+                window.ggbApp.evalCommand(`x = ${value}`);
+                
+                // 重新创建旋转面
+                const maxY = Math.pow(value, 1.5);
+                window.ggbApp.evalCommand(`Surface(${value}*cos(v), u, ${value}*sin(v), u, 0, ${maxY}, v, 0, 2π)`);
+                
+                // 更新结果
+                const volume = calculateVolume(value);
+                document.getElementById('volumeResult').textContent = `V ≈ ${volume.toFixed(2)}`;
+                
+            } catch (error) {
+                console.error("更新上边界时出错:", error);
+            }
+        }
+
+        // 更新旋转角度
+        function updateRotationAngle(angle) {
+            if (!window.ggbApp) return;
+            
+            try {
+                const radians = angle * Math.PI / 180;
+                // 重新创建部分旋转面
+                window.ggbApp.evalCommand(`Surface(4*cos(v), u, 4*sin(v), u, 0, 8, v, 0, ${radians})`);
+                window.ggbApp.evalCommand(`Surface((u^(2/3))*cos(v), u, (u^(2/3))*sin(v), u, 0, 8, v, 0, ${radians})`);
+                
+            } catch (error) {
+                console.error("更新旋转角度时出错:", error);
+            }
+        }
+
+        // 计算体积
+        function calculateVolume(upperBound) {
+            const maxY = Math.pow(upperBound, 1.5);
+            // V = π ∫[0 to maxY] (upperBound² - y^(4/3)) dy
+            // V = π [upperBound²*y - (3/7)*y^(7/3)]₀^maxY
+            const volume = Math.PI * (upperBound * upperBound * maxY - (3/7) * Math.pow(maxY, 7/3));
+            return volume;
+        }
+    </script>
+</body>
+</html>

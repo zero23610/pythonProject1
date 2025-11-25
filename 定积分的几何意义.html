@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交互式数学教学演示平台</title>
+    <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --glass: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 动态背景 */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .bg-animation span {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            animation: float 15s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.4;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            position: relative;
+        }
+        
+        /* 玻璃态效果 */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.45);
+        }
+        
+        /* 顶部标题栏 */
+        header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.3; }
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* GeoGebra容器 */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .geogebra-container {
+            width: 100%;
+            min-width: 800px;
+            height: 600px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .geogebra-wrapper {
+            width: 800px;
+            height: 600px;
+            background: white;
+        }
+        
+        /* 主题选择器 */
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .theme-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .theme-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .theme-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .theme-btn.active {
+            background: linear-gradient(135deg, var(--success) 0%, var(--accent) 100%);
+            transform: scale(1.05);
+        }
+        
+        /* 控制面板 */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .control-group {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .control-group:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .control-group h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-group h3 i {
+            font-size: 1.2em;
+        }
+        
+        /* 滑块样式 */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 10px 0;
+        }
+        
+        .slider-container label {
+            min-width: 100px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            background: linear-gradient(to right, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 5px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 10px var(--primary);
+        }
+        
+        .value-display {
+            min-width: 60px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            background: var(--light);
+            padding: 5px 10px;
+            border-radius: 8px;
+            color: var(--primary);
+        }
+        
+        /* 按钮样式 */
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        button:hover::after {
+            width: 300px;
+            height: 300px;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, var(--accent) 0%, #0891b2 100%);
+            color: white;
+        }
+        
+        /* 公式显示 */
+        .formula-display {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.3em;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .formula-display::before {
+            content: '∫';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 100px;
+            opacity: 0.1;
+            color: var(--primary);
+        }
+        
+        /* 步骤指示器 */
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #e5e7eb;
+            z-index: 0;
+        }
+        
+        .step {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+        
+        .step.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .step.completed {
+            background: var(--success);
+            color: white;
+        }
+        
+        .step:hover:not(.active) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        /* 信息卡片 */
+        .info-card {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .info-card h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-card p {
+            line-height: 1.8;
+            color: #475569;
+            margin-bottom: 15px;
+        }
+        
+        /* 标签系统 */
+        .tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .tag {
+            padding: 5px 15px;
+            background: var(--light);
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            transition: all 0.3s ease;
+        }
+        
+        .tag:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        /* 加载动画 */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loader-circle {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--light);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .geogebra-container {
+                min-width: auto;
+                width: 100%;
+                max-width: 800px;
+                margin: 0 auto;
+            }
+            
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 工具提示 */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* 动画效果类 */
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-in {
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        /* 结果显示区域 */
+        .result-display {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 15px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.2);
+        }
+        
+        .result-display h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        #resultDisplay {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.2em;
+            color: var(--dark);
+            text-align: center;
+            padding: 10px;
+            background: var(--light);
+            border-radius: 8px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载动画 -->
+    <div class="loader" id="loader">
+        <div class="loader-circle"></div>
+    </div>
+    
+    <!-- 动态背景 -->
+    <div class="bg-animation" id="bgAnimation"></div>
+    
+    <div class="container">
+        <header class="fade-in">
+            <h1><i class="fas fa-calculator"></i> 交互式数学教学演示平台</h1>
+            <p id="topicDescription">探索数学之美，发现知识的乐趣</p>
+        </header>
+        
+        <div class="main-content">
+            <!-- 主题选择 -->
+            <div class="glass-card slide-in">
+                <h3><i class="fas fa-palette"></i> 选择教学主题</h3>
+                <div class="theme-selector">
+                    <button class="theme-btn active" data-theme="integral">定积分与面积</button>
+                </div>
+            </div>
+            
+            <!-- GeoGebra容器 -->
+            <div class="glass-card">
+                <div class="geogebra-container">
+                    <div id="geogebra-container" class="geogebra-wrapper"></div>
+                </div>
+            </div>
+            
+            <!-- 步骤指示器 -->
+            <div class="glass-card">
+                <div class="step-indicator" id="stepIndicator">
+                    <div class="step active" data-step="1">
+                        <i class="fas fa-book"></i> 概念介绍
+                    </div>
+                    <div class="step" data-step="2">
+                        <i class="fas fa-chart-line"></i> 基础演示
+                    </div>
+                    <div class="step" data-step="3">
+                        <i class="fas fa-cogs"></i> 参数调整
+                    </div>
+                    <div class="step" data-step="4">
+                        <i class="fas fa-rocket"></i> 深入探索
+                    </div>
+                    <div class="step" data-step="5">
+                        <i class="fas fa-trophy"></i> 知识巩固
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <!-- 函数控制 -->
+            <div class="control-group glass-card">
+                <h3><i class="fas fa-function"></i> 函数设置</h3>
+                <select id="functionSelect" class="form-control">
+                    <option value="x^2">f(x) = x²</option>
+                    <option value="sin(x)">f(x) = sin(x)</option>
+                    <option value="cos(x)">f(x) = cos(x)</option>
+                    <option value="exp(x)">f(x) = eˣ</option>
+                    <option value="ln(x)">f(x) = ln(x)</option>
+                    <option value="sqrt(x)">f(x) = √x</option>
+                    <option value="x^3-3*x">f(x) = x³ - 3x</option>
+                    <option value="1/x">f(x) = 1/x</option>
+                </select>
+                
+                <div class="tooltip">
+                    <input type="text" id="customFunction" placeholder="自定义函数..." style="width: 100%; margin-top: 10px; padding: 8px; border-radius: 5px; border: 1px solid #ddd;">
+                    <span class="tooltiptext">输入自定义函数，如: 2*x^2 + 3*x - 1</span>
+                </div>
+            </div>
+            
+            <!-- 积分区间控制 -->
+            <div class="control-group glass-card">
+                <h3><i class="fas fa-sliders-h"></i> 积分区间</h3>
+                
+                <div class="slider-container">
+                    <label>下限 a:</label>
+                    <input type="range" id="paramA" min="-5" max="5" step="0.1" value="0">
+                    <span class="value-display" id="paramAValue">0</span>
+                </div>
+                
+                <div class="slider-container">
+                    <label>上限 b:</label>
+                    <input type="range" id="paramB" min="-5" max="5" step="0.1" value="2">
+                    <span class="value-display" id="paramBValue">2</span>
+                </div>
+                
+                <div class="slider-container">
+                    <label>分割数 n:</label>
+                    <input type="range" id="paramN" min="1" max="50" step="1" value="10">
+                    <span class="value-display" id="paramNValue">10</span>
+                </div>
+            </div>
+            
+            <!-- 显示控制 -->
+            <div class="control-group glass-card">
+                <h3><i class="fas fa-eye"></i> 显示选项</h3>
+                
+                <label style="display: flex; align-items: center; gap: 10px; margin: 10px 0;">
+                    <input type="checkbox" id="showIntegral" checked>
+                    <span>显示积分区域</span>
+                </label>
+                
+                <label style="display: flex; align-items: center; gap: 10px; margin: 10px 0;">
+                    <input type="checkbox" id="showRectangles" checked>
+                    <span>显示黎曼矩形</span>
+                </label>
+                
+                <label style="display: flex; align-items: center; gap: 10px; margin: 10px 0;">
+                    <input type="checkbox" id="showGrid" checked>
+                    <span>显示网格</span>
+                </label>
+                
+                <label style="display: flex; align-items: center; gap: 10px; margin: 10px 0;">
+                    <input type="checkbox" id="showFunction" checked>
+                    <span>显示函数曲线</span>
+                </label>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="control-group glass-card">
+                <h3><i class="fas fa-gamepad"></i> 操作控制</h3>
+                <div class="button-group">
+                    <button class="btn-primary" id="btnPlay">
+                        <i class="fas fa-play"></i> 播放动画
+                    </button>
+                    <button class="btn-success" id="btnStep">
+                        <i class="fas fa-step-forward"></i> 单步执行
+                    </button>
+                    <button class="btn-warning" id="btnReset">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                    <button class="btn-info" id="btnSnapshot">
+                        <i class="fas fa-camera"></i> 截图
+                    </button>
+                </div>
+            </div>
+            
+            <!-- 结果显示 -->
+            <div class="control-group glass-card">
+                <h3><i class="fas fa-calculator"></i> 计算结果</h3>
+                <div class="result-display">
+                    <h4><i class="fas fa-chart-area"></i> 积分值</h4>
+                    <div id="resultDisplay">等待计算...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 知识卡片 -->
+        <div class="info-card fade-in">
+            <h2><i class="fas fa-lightbulb"></i> 核心概念</h2>
+            <div id="conceptContent">
+                <p>
+                    <strong>黎曼和逼近：</strong>
+                    通过将区间分割成若干小区间，用矩形面积之和来逼近曲边梯形的面积。
+                    当分割无限细密时，黎曼和的极限就是定积分的精确值。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let ggbApp = null;
+        let currentTheme = 'integral';
+        let currentStep = 1;
+        let animationTimer = null;
+        let animationFrame = 0;
+        
+        // 确保全局访问
+        window.ggbApp = null;
+        
+        // 主题配置
+        const themes = {
+            integral: {
+                title: '定积分与面积',
+                description: '探索定积分的几何意义和计算方法',
+                setup: setupIntegralTheme,
+                concepts: [
+                    '理解定积分的几何意义',
+                    '黎曼和的分割与逼近',
+                    '调整积分区间和分割数',
+                    '观察误差随分割数的变化',
+                    '应用微积分基本定理'
+                ]
+            },
+        };
+        
+        // GeoGebra配置 - 优化界面设置
+        const parameters = {
+            "appName": "classic",
+            "width": 800,
+            "height": 600,
+            "showToolBar": false,           // 隐藏工具栏
+            "showAlgebraInput": false,      // 隐藏代数输入
+            "showMenuBar": false,           // 隐藏菜单栏
+            "allowStyleBar": false,         // 隐藏样式栏
+            "showResetIcon": false,         // 隐藏重置图标
+            "enable3d": false,
+            "language": "zh-CN",
+            "useBrowserForJS": false,
+            "borderColor": "#ffffff",
+            "customToolBar": "",            // 空的自定义工具栏
+            "appletOnLoad": function(api) {
+                window.ggbApp = api;
+                ggbApp = api;
+                hideLoader();
+                initializeApp();
+            }
+        };
+        
+        // 初始化应用
+        function initializeApp() {
+            console.log('GeoGebra loaded successfully');
+            
+            // 测试GeoGebra API
+            try {
+                ggbApp.evalCommand('testPoint = (0, 0)');
+                console.log('GeoGebra API test successful');
+                ggbApp.deleteObject('testPoint');
+            } catch (e) {
+                console.error('GeoGebra API test failed:', e);
+            }
+            
+            // 隐藏所有标签的设置
+            ggbApp.setLabelVisible('xAxis', false);
+            ggbApp.setLabelVisible('yAxis', false);
+            
+            setupEventListeners();
+            createBackgroundAnimation();
+            
+            // 延迟加载主题，确保GeoGebra完全初始化
+            setTimeout(() => {
+                loadTheme(currentTheme);
+                updateStepIndicator();
+            }, 500);
+        }
+        
+        // 隐藏对象标签的函数
+        function hideLabels() {
+            if (!ggbApp) return;
+            
+            try {
+                // 获取所有对象并隐藏标签
+                const objectNames = ggbApp.getAllObjectNames();
+                objectNames.forEach(name => {
+                    try {
+                        ggbApp.setLabelVisible(name, false);
+                    } catch (e) {
+                        // 忽略设置标签时的错误
+                    }
+                });
+            } catch (e) {
+                console.log('Error hiding labels:', e);
+            }
+        }
+        
+        // 创建背景动画
+        function createBackgroundAnimation() {
+            const bgAnimation = document.getElementById('bgAnimation');
+            for (let i = 0; i < 20; i++) {
+                const span = document.createElement('span');
+                span.style.left = Math.random() * 100 + '%';
+                span.style.animationDelay = Math.random() * 20 + 's';
+                span.style.animationDuration = (15 + Math.random() * 10) + 's';
+                bgAnimation.appendChild(span);
+            }
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 主题选择
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    loadTheme(btn.dataset.theme);
+                });
+            });
+            
+            // 步骤切换
+            document.querySelectorAll('.step').forEach(step => {
+                step.addEventListener('click', (e) => {
+                    const stepNum = parseInt(step.dataset.step);
+                    setStep(stepNum);
+                });
+            });
+            
+            // 参数滑块
+            ['paramA', 'paramB', 'paramN'].forEach(id => {
+                const slider = document.getElementById(id);
+                const display = document.getElementById(id + 'Value');
+                slider.addEventListener('input', (e) => {
+                    display.textContent = e.target.value;
+                    updateParameters();
+                });
+            });
+            
+            // 功能按钮
+            document.getElementById('btnPlay').addEventListener('click', toggleAnimation);
+            document.getElementById('btnStep').addEventListener('click', stepAnimation);
+            document.getElementById('btnReset').addEventListener('click', resetView);
+            document.getElementById('btnSnapshot').addEventListener('click', takeSnapshot);
+            
+            // 显示选项
+            document.getElementById('showGrid').addEventListener('change', (e) => {
+                if (ggbApp) ggbApp.setGridVisible(e.target.checked);
+            });
+            
+            document.getElementById('showIntegral').addEventListener('change', updateDisplay);
+            document.getElementById('showRectangles').addEventListener('change', updateDisplay);
+            document.getElementById('showFunction').addEventListener('change', updateDisplay);
+            
+            // 函数选择
+            document.getElementById('functionSelect').addEventListener('change', updateFunction);
+            
+            // 自定义函数
+            document.getElementById('customFunction').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const func = e.target.value;
+                    if (func) {
+                        try {
+                            ggbApp.evalCommand(`f(x) = ${func}`);
+                            hideLabels();
+                            updateDisplay();
+                        } catch (err) {
+                            showNotification('函数格式错误，请检查输入');
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 加载主题
+        function loadTheme(themeName) {
+            currentTheme = themeName;
+            const theme = themes[themeName];
+            
+            if (!theme) {
+                console.error('Theme not found:', themeName);
+                return;
+            }
+            
+            // 更新标题和描述
+            document.getElementById('topicDescription').textContent = theme.description;
+            
+            // 更新概念内容
+            updateConceptContent(theme);
+            
+            // 清空GeoGebra并加载新主题
+            if (ggbApp) {
+                try {
+                    ggbApp.reset();
+                    theme.setup();
+                    hideLabels(); // 隐藏所有标签
+                    console.log('Theme loaded:', themeName);
+                } catch (e) {
+                    console.error('Failed to load theme:', themeName, e);
+                }
+            } else {
+                console.warn('GeoGebra not ready yet');
+            }
+            
+            // 重置步骤
+            setStep(1);
+        }
+        
+        // 设置积分主题
+        function setupIntegralTheme() {
+            if (!ggbApp) return;
+            
+            try {
+                ggbApp.reset();
+                
+                // 创建函数
+                ggbApp.evalCommand('f(x) = x^2');
+                
+                // 设置参数
+                ggbApp.evalCommand('a = 0');
+                ggbApp.evalCommand('b = 2');
+                ggbApp.evalCommand('n = 10');
+                
+                // 创建积分区域
+                ggbApp.evalCommand('integral = Integral(f, a, b)');
+                ggbApp.setColor('integral', 100, 200, 255);
+                ggbApp.setFilling('integral', 0.3);
+                
+                // 创建黎曼和矩形
+                updateRiemannRectangles();
+                
+                // 隐藏所有标签
+                hideLabels();
+                
+                // 设置视图
+                ggbApp.setCoordSystem(-1, 5, -1, 5);
+                
+                updateDisplay();
+            } catch (e) {
+                console.error('Setup integral theme error:', e);
+            }
+        }
+        
+        // 更新黎曼矩形
+        function updateRiemannRectangles() {
+            if (!ggbApp) return;
+            
+            try {
+                // 删除现有矩形
+                for (let i = 0; i < 50; i++) {
+                    try {
+                        ggbApp.deleteObject(`rect${i}`);
+                    } catch (e) {
+                        // 忽略删除不存在对象的错误
+                    }
+                }
+                
+                const n = ggbApp.getValue('n');
+                const a = ggbApp.getValue('a');
+                const b = ggbApp.getValue('b');
+                
+                if (n && a !== undefined && b !== undefined) {
+                    const deltaX = (b - a) / n;
+                    
+                    for (let i = 0; i < n; i++) {
+                        const x1 = a + i * deltaX;
+                        const x2 = a + (i + 1) * deltaX;
+                        
+                        // 使用左端点高度
+                        ggbApp.evalCommand(`rect${i} = Polygon((${x1}, 0), (${x1}, f(${x1})), (${x2}, f(${x1})), (${x2}, 0))`);
+                        ggbApp.setColor(`rect${i}`, 255, 100, 100);
+                        ggbApp.setFilling(`rect${i}`, 0.4);
+                        ggbApp.setLineThickness(`rect${i}`, 1);
+                    }
+                }
+                
+                hideLabels();
+            } catch (e) {
+                console.error('Update rectangles error:', e);
+            }
+        }
+        
+        // 更新参数
+        function updateParameters() {
+            const a = parseFloat(document.getElementById('paramA').value);
+            const b = parseFloat(document.getElementById('paramB').value);
+            const n = parseInt(document.getElementById('paramN').value);
+            
+            if (ggbApp) {
+                try {
+                    ggbApp.setValue('a', a);
+                    ggbApp.setValue('b', b);
+                    ggbApp.setValue('n', n);
+                    
+                    updateRiemannRectangles();
+                    updateDisplay();
+                } catch (e) {
+                    console.error('Update parameters error:', e);
+                }
+            }
+        }
+        
+        // 更新函数
+        function updateFunction() {
+            const func = document.getElementById('functionSelect').value;
+            if (ggbApp) {
+                try {
+                    ggbApp.evalCommand(`f(x) = ${func}`);
+                    hideLabels();
+                    updateRiemannRectangles();
+                    updateDisplay();
+                } catch (e) {
+                    console.error('Update function error:', e);
+                }
+            }
+        }
+        
+        // 更新显示
+        function updateDisplay() {
+            if (!ggbApp) return;
+            
+            try {
+                // 控制各种显示选项
+                const showIntegral = document.getElementById('showIntegral').checked;
+                const showRectangles = document.getElementById('showRectangles').checked;
+                const showFunction = document.getElementById('showFunction').checked;
+                
+                // 显示/隐藏积分区域
+                if (ggbApp.exists('integral')) {
+                    ggbApp.setVisible('integral', showIntegral);
+                }
+                
+                // 显示/隐藏矩形
+                const n = ggbApp.getValue('n') || 10;
+                for (let i = 0; i < n; i++) {
+                    if (ggbApp.exists(`rect${i}`)) {
+                        ggbApp.setVisible(`rect${i}`, showRectangles);
+                    }
+                }
+                
+                // 显示/隐藏函数
+                if (ggbApp.exists('f')) {
+                    ggbApp.setVisible('f', showFunction);
+                }
+                
+                // 计算并显示结果
+                calculateAndDisplayResult();
+                
+                // 确保标签隐藏
+                hideLabels();
+                
+            } catch (e) {
+                console.error('Update display error:', e);
+            }
+        }
+        
+        // 计算并显示结果
+        function calculateAndDisplayResult() {
+            try {
+                const a = ggbApp.getValue('a');
+                const b = ggbApp.getValue('b');
+                const n = ggbApp.getValue('n');
+                
+                // 计算精确积分值
+                ggbApp.evalCommand('exactIntegral = Integral(f, a, b)');
+                const exactValue = ggbApp.getValue('exactIntegral');
+                
+                // 计算黎曼和
+                let riemannSum = 0;
+                const deltaX = (b - a) / n;
+                
+                for (let i = 0; i < n; i++) {
+                    const x = a + i * deltaX;
+                    const height = ggbApp.getValue('f', x);
+                    riemannSum += height * deltaX;
+                }
+                
+                // 计算误差
+                const error = Math.abs(exactValue - riemannSum);
+                const errorPercent = (error / Math.abs(exactValue)) * 100;
+                
+                const resultHtml = `
+                    <div style="text-align: left;">
+                        <div><strong>精确值:</strong> ${exactValue.toFixed(6)}</div>
+                        <div><strong>黎曼和:</strong> ${riemannSum.toFixed(6)}</div>
+                        <div><strong>误差:</strong> ${error.toFixed(6)} (${errorPercent.toFixed(2)}%)</div>
+                        <div><strong>分割数:</strong> ${n}</div>
+                    </div>
+                `;
+                
+                document.getElementById('resultDisplay').innerHTML = resultHtml;
+                
+            } catch (e) {
+                document.getElementById('resultDisplay').innerHTML = '计算中...';
+                console.error('Calculate result error:', e);
+            }
+        }
+        
+        // 设置步骤
+        function setStep(step) {
+            currentStep = step;
+            updateStepIndicator();
+            
+            // 根据步骤执行不同操作
+            const theme = themes[currentTheme];
+            if (theme && theme.concepts) {
+                const concept = theme.concepts[step - 1];
+                showNotification(concept);
+                
+                // 根据步骤调整参数
+                switch (step) {
+                    case 1:
+                        document.getElementById('paramN').value = 5;
+                        document.getElementById('paramNValue').textContent = '5';
+                        break;
+                    case 2:
+                        document.getElementById('paramN').value = 10;
+                        document.getElementById('paramNValue').textContent = '10';
+                        break;
+                    case 3:
+                        document.getElementById('paramN').value = 20;
+                        document.getElementById('paramNValue').textContent = '20';
+                        break;
+                    case 4:
+                        document.getElementById('paramN').value = 40;
+                        document.getElementById('paramNValue').textContent = '40';
+                        break;
+                    case 5:
+                        document.getElementById('paramN').value = 100;
+                        document.getElementById('paramNValue').textContent = '100';
+                        break;
+                }
+                
+                updateParameters();
+            }
+        }
+        
+        // 更新步骤指示器
+        function updateStepIndicator() {
+            document.querySelectorAll('.step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                const stepNum = index + 1;
+                if (stepNum === currentStep) {
+                    step.classList.add('active');
+                } else if (stepNum < currentStep) {
+                    step.classList.add('completed');
+                }
+            });
+        }
+        
+        // 切换动画
+        function toggleAnimation() {
+            const btn = document.getElementById('btnPlay');
+            if (animationTimer) {
+                clearInterval(animationTimer);
+                animationTimer = null;
+                btn.innerHTML = '<i class="fas fa-play"></i> 播放动画';
+            } else {
+                let currentN = 1;
+                animationTimer = setInterval(() => {
+                    currentN += 1;
+                    if (currentN > 50) currentN = 1;
+                    
+                    document.getElementById('paramN').value = currentN;
+                    document.getElementById('paramNValue').textContent = currentN;
+                    updateParameters();
+                }, 200);
+                btn.innerHTML = '<i class="fas fa-pause"></i> 暂停动画';
+            }
+        }
+        
+        // 单步动画
+        function stepAnimation() {
+            if (currentStep < 5) {
+                setStep(currentStep + 1);
+            } else {
+                setStep(1);
+            }
+        }
+        
+        // 重置视图
+        function resetView() {
+            if (ggbApp) {
+                loadTheme(currentTheme);
+            }
+            animationFrame = 0;
+            if (animationTimer) {
+                toggleAnimation();
+            }
+            
+            // 重置滑块值
+            document.getElementById('paramA').value = 0;
+            document.getElementById('paramAValue').textContent = '0';
+            document.getElementById('paramB').value = 2;
+            document.getElementById('paramBValue').textContent = '2';
+            document.getElementById('paramN').value = 10;
+            document.getElementById('paramNValue').textContent = '10';
+            
+            updateParameters();
+        }
+        
+        // 截图功能
+        function takeSnapshot() {
+            if (ggbApp) {
+                try {
+                    const dataURL = ggbApp.getPNGBase64(1.0);
+                    const link = document.createElement('a');
+                    link.href = 'data:image/png;base64,' + dataURL;
+                    link.download = `math_demo_${currentTheme}_${Date.now()}.png`;
+                    link.click();
+                    showNotification('截图已保存！');
+                } catch (e) {
+                    showNotification('截图功能暂不可用');
+                    console.error('Snapshot error:', e);
+                }
+            }
+        }
+        
+        // 更新概念内容
+        function updateConceptContent(theme) {
+            const content = document.getElementById('conceptContent');
+            let html = '';
+            
+            theme.concepts.forEach((concept, index) => {
+                html += `
+                    <p>
+                        <strong>步骤 ${index + 1}：</strong>
+                        ${concept}
+                    </p>
+                `;
+            });
+            
+            content.innerHTML = html;
+        }
+        
+        // 显示通知
+        function showNotification(message) {
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 10000;
+                animation: slideInRight 0.5s ease;
+                max-width: 300px;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // 3秒后移除
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.5s ease';
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 500);
+            }, 3000);
+        }
+        
+        // 隐藏加载器
+        function hideLoader() {
+            const loader = document.getElementById('loader');
+            if (loader) {
+                loader.classList.add('hidden');
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                }, 500);
+            }
+        }
+        
+        // 超时检测
+        setTimeout(() => {
+            if (!window.ggbApp) {
+                console.error('GeoGebra failed to load after 10 seconds');
+                hideLoader();
+                const container = document.getElementById('geogebra-container');
+                if (container) {
+                    container.innerHTML = '<div style="padding: 20px; text-align: center; color: red;">GeoGebra加载失败，请刷新页面重试</div>';
+                }
+            }
+        }, 10000);
+        
+        // 添加动画样式
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // 初始化GeoGebra
+        window.addEventListener('load', function() {
+            console.log('Starting GeoGebra initialization...');
+            const applet = new GGBApplet(parameters, true);
+            applet.inject('geogebra-container');
+            console.log('GeoGebra applet injected');
+        });
+        
+        // 调试信息
+        window.addEventListener('error', function(e) {
+            console.error('Global error:', e);
+        });
+    </script>
+</body>
+</html>

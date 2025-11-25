@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高等数学课件 - 不定积分的几何意义</title>
+    
+    <!-- MathJax for LaTeX Math Rendering -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        header .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        nav {
+            background: #f8f9fa;
+            padding: 20px 40px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        nav button {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            color: #667eea;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        nav button:hover, nav button.active {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+        
+        main {
+            padding: 40px;
+        }
+        
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .concept-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .concept-box h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        
+        .definition {
+            background: white;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .definition h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .theorem {
+            background: #fffbf0;
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .theorem::before {
+            content: "定理";
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #ffd700;
+            color: #333;
+            padding: 2px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .example {
+            background: #f0f8ff;
+            border: 2px solid #4169e1;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        .example::before {
+            content: "例题";
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #4169e1;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .formula {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        
+        .graph-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .graph-container h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .interactive-demo {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .interactive-demo h3 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .slider-container {
+            margin: 20px 0;
+        }
+        
+        .slider-container label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .slider-container input[type="range"] {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            background: #ddd;
+            border-radius: 5px;
+        }
+        
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+        
+        .exercise {
+            background: #fff5f5;
+            border: 2px solid #ff6b6b;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .exercise h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+        
+        .exercise ol {
+            margin-left: 20px;
+        }
+        
+        .exercise li {
+            margin: 10px 0;
+        }
+        
+        footer {
+            background: #f8f9fa;
+            text-align: center;
+            padding: 20px;
+            border-top: 2px solid #e9ecef;
+            color: #6c757d;
+        }
+        
+        .tip {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .tip::before {
+            content: "💡";
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+
+        /* 动画容器样式 */
+        .animation-container {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            margin: 20px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .integral-animation {
+            width: 100%;
+            height: 100%;
+        }
+
+        .animation-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .animation-btn {
+            padding: 8px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .animation-btn:hover {
+            background: #5569c0;
+            transform: translateY(-2px);
+        }
+
+        /* LaTeX公式样式 */
+        .math-display {
+            font-size: 1.2em;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .geometry-explanation {
+            background: #e8f5e8;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .geometry-explanation::before {
+            content: "几何意义";
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: #28a745;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            main {
+                padding: 20px;
+            }
+            
+            nav {
+                padding: 15px 20px;
+            }
+            
+            nav button {
+                font-size: 0.9em;
+                padding: 8px 15px;
+            }
+
+            .animation-container {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>高等数学 - 不定积分的几何意义</h1>
+            <div class="subtitle">原函数族与曲线族的几何关系</div>
+        </header>
+        
+        <nav>
+            <button class="active" onclick="showSection('intro')">基本概念</button>
+            <button onclick="showSection('geometry')">几何意义</button>
+            <button onclick="showSection('formulas')">基本公式</button>
+            <button onclick="showSection('examples')">例题解析</button>
+            <button onclick="showSection('exercise')">练习题</button>
+            <button onclick="showSection('animation')">可视化演示</button>
+        </nav>
+        
+        <main>
+            <!-- 基本概念部分 -->
+            <div class="section active" id="intro">
+                <div class="concept-box">
+                    <h2>📚 不定积分的基本概念</h2>
+                    <p>不定积分是微分运算的逆运算，它揭示了函数与其导数之间的内在联系，具有深刻的几何意义。</p>
+                </div>
+                
+                <div class="definition">
+                    <h3>定义 1.1：原函数</h3>
+                    <p>设函数 \( f(x) \) 在区间 \( I \) 上有定义，如果存在函数 \( F(x) \)，使得在区间 \( I \) 上处处有：</p>
+                    <div class="formula">
+                        \[ F'(x) = f(x) \]
+                    </div>
+                    <p>则称 \( F(x) \) 为 \( f(x) \) 在区间 \( I \) 上的一个<strong>原函数</strong>。</p>
+                </div>
+                
+                <div class="definition">
+                    <h3>定义 1.2：不定积分</h3>
+                    <p>函数 \( f(x) \) 的所有原函数的集合称为 \( f(x) \) 的<strong>不定积分</strong>，记作：</p>
+                    <div class="formula">
+                        \[ \int f(x) \mathrm{d}x = F(x) + C \]
+                    </div>
+                    <p>其中 \( F(x) \) 是 \( f(x) \) 的一个原函数，\( C \) 为任意常数，称为积分常数。</p>
+                </div>
+                
+                <div class="theorem">
+                    <h3>原函数存在定理</h3>
+                    <p>如果函数 \( f(x) \) 在区间 \([a,b]\) 上连续，则 \( f(x) \) 在 \([a,b]\) 上必存在原函数。</p>
+                    <p><strong>推论：</strong>若 \( F(x) \) 和 \( G(x) \) 都是 \( f(x) \) 的原函数，则 \( F(x) - G(x) = C \)（常数）。</p>
+                </div>
+                
+                <div class="tip">
+                    理解要点：不定积分表示的是一个函数族，而不是单一函数。这个函数族的所有成员只相差一个常数。
+                </div>
+            </div>
+            
+            <!-- 几何意义部分 -->
+            <div class="section" id="geometry">
+                <div class="concept-box">
+                    <h2>🎯 不定积分的几何意义</h2>
+                    <p>不定积分的几何意义体现在原函数族构成的曲线族的性质上。</p>
+                </div>
+                
+                <div class="geometry-explanation">
+                    <h3>1. 原函数族的几何特征</h3>
+                    <p>设 \( F(x) \) 是 \( f(x) \) 的一个原函数，则：</p>
+                    <div class="formula">
+                        \[ \int f(x) \mathrm{d}x = F(x) + C \]
+                    </div>
+                    <p>表示一族曲线 \( y = F(x) + C \)，其中 \( C \) 为参数。这族曲线具有以下性质：</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>所有曲线的形状完全相同</li>
+                        <li>每条曲线都是由基本曲线 \( y = F(x) \) 沿 \( y \) 轴方向平移得到</li>
+                        <li>在同一横坐标处，所有曲线的切线斜率相同，都等于 \( f(x) \)</li>
+                    </ul>
+                </div>
+                
+                <div class="geometry-explanation">
+                    <h3>2. 切线斜率的几何意义</h3>
+                    <p>对于曲线族 \( y = F(x) + C \)：</p>
+                    <div class="formula">
+                        \[ \frac{\mathrm{d}y}{\mathrm{d}x} = F'(x) = f(x) \]
+                    </div>
+                    <p>这意味着：</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>在任意给定点 \( x = x_0 \) 处，所有曲线的切线斜率都是 \( f(x_0) \)</li>
+                        <li>函数 \( f(x) \) 描述了曲线族在各点处的切线斜率分布</li>
+                        <li>通过一个点只有一条积分曲线</li>
+                    </ul>
+                </div>
+                
+                <div class="geometry-explanation">
+                    <h3>3. 积分常数的几何意义</h3>
+                    <p>积分常数 \( C \) 的几何意义是：</p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>位置参数：</strong>决定曲线在坐标系中的垂直位置</li>
+                        <li><strong>初始条件：</strong>当给定一个初始条件 \( y(x_0) = y_0 \) 时，可以确定唯一的积分曲线</li>
+                        <li><strong>平移关系：</strong>\( C > 0 \) 时曲线向上平移，\( C < 0 \) 时向下平移</li>
+                    </ul>
+                    <div class="formula">
+                        \[ y = F(x) + C, \quad C = y_0 - F(x_0) \]
+                    </div>
+                </div>
+                
+                <div class="example">
+                    <h3>几何意义示例</h3>
+                    <p>考虑 \( \int 2x \mathrm{d}x = x^2 + C \)</p>
+                    <p><strong>几何解释：</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li>这表示一族抛物线 \( y = x^2 + C \)</li>
+                        <li>每条抛物线在点 \( (x_0, x_0^2 + C) \) 处的切线斜率都是 \( 2x_0 \)</li>
+                        <li>当 \( C = 0 \) 时得到标准抛物线 \( y = x^2 \)</li>
+                        <li>当 \( C > 0 \) 时抛物线向上平移，\( C < 0 \) 时向下平移</li>
+                        <li>所有抛物线开口方向相同，对称轴都是 \( y \) 轴</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- 基本公式部分 -->
+            <div class="section" id="formulas">
+                <div class="concept-box">
+                    <h2>📐 基本积分公式表</h2>
+                    <p>掌握基本积分公式是计算不定积分的基础。</p>
+                </div>
+                
+                <div class="definition">
+                    <h3>基本初等函数的积分公式</h3>
+                    <div class="formula">
+                        \begin{align}
+                        &\int 0 \, \mathrm{d}x = C \\[0.5em]
+                        &\int 1 \, \mathrm{d}x = x + C \\[0.5em]
+                        &\int x^n \, \mathrm{d}x = \frac{x^{n+1}}{n+1} + C \quad (n \neq -1) \\[0.5em]
+                        &\int \frac{1}{x} \, \mathrm{d}x = \ln|x| + C \\[0.5em]
+                        &\int e^x \, \mathrm{d}x = e^x + C \\[0.5em]
+                        &\int a^x \, \mathrm{d}x = \frac{a^x}{\ln a} + C \quad (a > 0, a \neq 1)
+                        \end{align}
+                    </div>
+                </div>
+                
+                <div class="definition">
+                    <h3>三角函数积分公式</h3>
+                    <div class="formula">
+                        \begin{align}
+                        &\int \sin x \, \mathrm{d}x = -\cos x + C \\[0.5em]
+                        &\int \cos x \, \mathrm{d}x = \sin x + C \\[0.5em]
+                        &\int \tan x \, \mathrm{d}x = -\ln|\cos x| + C \\[0.5em]
+                        &\int \cot x \, \mathrm{d}x = \ln|\sin x| + C \\[0.5em]
+                        &\int \sec^2 x \, \mathrm{d}x = \tan x + C \\[0.5em]
+                        &\int \csc^2 x \, \mathrm{d}x = -\cot x + C
+                        \end{align}
+                    </div>
+                </div>
+                
+                <div class="definition">
+                    <h3>反三角函数积分公式</h3>
+                    <div class="formula">
+                        \begin{align}
+                        &\int \frac{1}{\sqrt{1-x^2}} \, \mathrm{d}x = \arcsin x + C \\[0.5em]
+                        &\int \frac{1}{1+x^2} \, \mathrm{d}x = \arctan x + C \\[0.5em]
+                        &\int \frac{1}{\sqrt{x^2-1}} \, \mathrm{d}x = \ln|x + \sqrt{x^2-1}| + C
+                        \end{align}
+                    </div>
+                </div>
+                
+                <div class="theorem">
+                    <h3>不定积分的性质</h3>
+                    <div class="formula">
+                        \begin{align}
+                        &1. \quad \int [f(x) \pm g(x)] \mathrm{d}x = \int f(x) \mathrm{d}x \pm \int g(x) \mathrm{d}x \\[0.5em]
+                        &2. \quad \int kf(x) \mathrm{d}x = k\int f(x) \mathrm{d}x \quad (k \text{为常数}) \\[0.5em]
+                        &3. \quad \frac{\mathrm{d}}{\mathrm{d}x} \int f(x) \mathrm{d}x = f(x) \\[0.5em]
+                        &4. \quad \int F'(x) \mathrm{d}x = F(x) + C
+                        \end{align}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 例题解析部分 -->
+            <div class="section" id="examples">
+                <div class="example">
+                    <h3>例1：基本积分的几何意义</h3>
+                    <p>计算 \( \int (3x^2 - 2x + 1) \mathrm{d}x \) 并分析其几何意义。</p>
+                    
+                    <p><strong>解：</strong></p>
+                    <div class="formula">
+                        \[ \int (3x^2 - 2x + 1) \mathrm{d}x = x^3 - x^2 + x + C \]
+                    </div>
+                    
+                    <p><strong>几何意义：</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li>这表示一族三次曲线 \( y = x^3 - x^2 + x + C \)</li>
+                        <li>每条曲线在任意点 \( x \) 处的切线斜率都是 \( 3x^2 - 2x + 1 \)</li>
+                        <li>不同的 \( C \) 值对应不同的曲线，但形状完全相同</li>
+                        <li>当 \( C = 0 \) 时得到基本曲线 \( y = x^3 - x^2 + x \)</li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h3>例2：初值问题的几何解释</h3>
+                    <p>求满足条件 \( \frac{\mathrm{d}y}{\mathrm{d}x} = 2x + 1 \) 且 \( y(0) = 2 \) 的函数 \( y = f(x) \)。</p>
+                    
+                    <p><strong>解：</strong></p>
+                    <p>1. 先求通解：</p>
+                    <div class="formula">
+                        \[ y = \int (2x + 1) \mathrm{d}x = x^2 + x + C \]
+                    </div>
+                    
+                    <p>2. 利用初始条件确定常数：</p>
+                    <div class="formula">
+                        \[ y(0) = 0^2 + 0 + C = 2 \Rightarrow C = 2 \]
+                    </div>
+                    
+                    <p>3. 特解为：</p>
+                    <div class="formula">
+                        \[ y = x^2 + x + 2 \]
+                    </div>
+                    
+                    <p><strong>几何意义：</strong></p>
+                    <ul style="margin-left: 20px;">
+                        <li>通解 \( y = x^2 + x + C \) 表示一族抛物线</li>
+                        <li>初始条件 \( y(0) = 2 \) 表示曲线必须通过点 \( (0, 2) \)</li>
+                        <li>这样就从无穷多条曲线中确定了唯一的一条</li>
+                        <li>几何上相当于在曲线族中选择通过指定点的那一条</li>
+                    </ul>
+                </div>
+                
+                <div class="example">
+                    <h3>例3：分段函数的积分</h3>
+                    <p>设 \( f(x) = \begin{cases} x, & x \geq 0 \\ -x, & x < 0 \end{cases} \)，求 \( \int f(x) \mathrm{d}x \)。</p>
+                    
+                    <p><strong>解：</strong></p>
+                    <p>需要分情况讨论：</p>
+                    <p>当 \( x \geq 0 \) 时：\( \int x \mathrm{d}x = \frac{x^2}{2} + C_1 \)</p>
+                    <p>当 \( x < 0 \) 时：\( \int (-x) \mathrm{d}x = -\frac{x^2}{2} + C_2 \)</p>
+                    
+                    <p>为保证在 \( x = 0 \) 处连续，需要 \( C_1 = C_2 \)，所以：</p>
+                    <div class="formula">
+                        \[ \int f(x) \mathrm{d}x = \frac{|x|x}{2} + C = \frac{x|x|}{2} + C \]
+                    </div>
+                    
+                    <p><strong>几何意义：</strong>这是一族关于 \( y \) 轴对称的曲线，在原点处有尖点。</p>
+                </div>
+            </div>
+            
+            <!-- 练习题部分 -->
+            <div class="section" id="exercise">
+                <div class="exercise">
+                    <h3>不定积分练习题</h3>
+                    <ol>
+                        <li>
+                            计算下列不定积分并说明其几何意义：
+                            <div style="margin: 10px 0;">
+                                (a) \( \int (x^3 - 3x^2 + 2x - 1) \mathrm{d}x \)
+                            </div>
+                            <div style="margin: 10px 0;">
+                                (b) \( \int \frac{1}{x^2 + 1} \mathrm{d}x \)
+                            </div>
+                            <div style="margin: 10px 0;">
+                                (c) \( \int e^{2x} \mathrm{d}x \)
+                            </div>
+                        </li>
+                        <li>
+                            求满足下列初值条件的特解，并画出积分曲线族的示意图：
+                            <div style="margin: 10px 0;">
+                                (a) \( \frac{\mathrm{d}y}{\mathrm{d}x} = \cos x, \quad y(0) = 1 \)
+                            </div>
+                            <div style="margin: 10px 0;">
+                                (b) \( \frac{\mathrm{d}y}{\mathrm{d}x} = \frac{1}{x}, \quad y(1) = 0 \)
+                            </div>
+                        </li>
+                        <li>
+                            设曲线过点 \( (1, 2) \)，且曲线上任意一点的切线斜率等于该点横坐标的平方，求此曲线方程。
+                        </li>
+                        <li>
+                            证明：若 \( F(x) \) 和 \( G(x) \) 都是 \( f(x) \) 的原函数，则 \( F(x) - G(x) \) 为常数，并说明这个结论的几何意义。
+                        </li>
+                    </ol>
+                </div>
+                
+                <div class="tip">
+                    解题提示：第3题可以建立微分方程 \( \frac{\mathrm{d}y}{\mathrm{d}x} = x^2 \)，然后利用初始条件求解。
+                </div>
+                
+                <div class="exercise">
+                    <h3>参考答案</h3>
+                    <ol>
+                        <li>
+                            (a) \( \frac{x^4}{4} - x^3 + x^2 - x + C \)，表示一族四次曲线<br>
+                            (b) \( \arctan x + C \)，表示一族反正切函数曲线<br>
+                            (c) \( \frac{e^{2x}}{2} + C \)，表示一族指数函数曲线
+                        </li>
+                        <li>
+                            (a) \( y = \sin x + 1 \)<br>
+                            (b) \( y = \ln x \)
+                        </li>
+                        <li>曲线方程为 \( y = \frac{x^3}{3} + \frac{5}{3} \)</li>
+                        <li>提示：利用导数的唯一性和原函数的定义证明</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- 可视化演示部分 -->
+            <div class="section" id="animation">
+                <div class="concept-box">
+                    <h2>🎬 不定积分几何意义可视化</h2>
+                    <p>通过动画直观理解不定积分的几何本质</p>
+                </div>
+
+                <div class="interactive-demo">
+                    <h3>原函数族的可视化</h3>
+                    <div class="math-display">
+                        \[ \int f(x) dx = F(x) + C \]
+                    </div>
+                    <div class="animation-container">
+                        <canvas id="familyCanvas" class="integral-animation"></canvas>
+                    </div>
+                    <div class="slider-container">
+                        <label for="constantSlider">积分常数 C: <span id="constantValue" class="slider-value">0</span></label>
+                        <input type="range" id="constantSlider" min="-5" max="5" step="0.1" value="0" oninput="updateFamily()">
+                    </div>
+                    <div class="animation-controls">
+                        <button class="animation-btn" onclick="showAllCurves()">显示曲线族</button>
+                        <button class="animation-btn" onclick="resetFamily()">重置</button>
+                    </div>
+                    <p>演示说明：拖动滑块改变积分常数C，观察曲线族中不同曲线的关系。所有曲线形状相同，只是垂直位置不同。</p>
+                </div>
+
+                <div class="interactive-demo">
+                    <h3>切线斜率场可视化</h3>
+                    <div class="math-display">
+                        \[ \frac{dy}{dx} = f(x) \]
+                    </div>
+                    <div class="animation-container">
+                        <canvas id="slopeCanvas"></canvas>
+                    </div>
+                    <div class="animation-controls">
+                        <button class="animation-btn" onclick="startSlopeField()">显示斜率场</button>
+                        <button class="animation-btn" onclick="drawIntegralCurve()">绘制积分曲线</button>
+                    </div>
+                    <p>演示说明：斜率场显示了在各点处切线的方向，积分曲线是沿着这些切线方向的轨迹。</p>
+                </div>
+
+                <div class="interactive-demo">
+                    <h3>初值问题的解</h3>
+                    <div class="math-display">
+                        \[ \frac{dy}{dx} = f(x), \quad y(x_0) = y_0 \]
+                    </div>
+                    <div class="animation-container">
+                        <canvas id="initialCanvas"></canvas>
+                    </div>
+                    <div class="slider-container">
+                        <label for="initialX">初始点 x₀: <span id="initialXValue" class="slider-value">0</span></label>
+                        <input type="range" id="initialX" min="-3" max="3" step="0.1" value="0" oninput="updateInitial()">
+                    </div>
+                    <div class="slider-container">
+                        <label for="initialY">初始值 y₀: <span id="initialYValue" class="slider-value">0</span></label>
+                        <input type="range" id="initialY" min="-3" max="3" step="0.1" value="0" oninput="updateInitial()">
+                    </div>
+                    <p>演示说明：改变初始条件，观察如何从曲线族中确定唯一的特解曲线。</p>
+                </div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>© 2025 苏州经贸职业技术学院 | 不定积分几何意义专题</p>
+            <p>建议使用Chrome、Firefox或Edge浏览器获得最佳体验</p>
+        </footer>
+    </div>
+    
+    <script>
+        // 配置 MathJax
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            }
+        };
+        
+        // 切换显示不同章节
+        function showSection(sectionId) {
+            // 隐藏所有章节
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // 显示选中的章节
+            document.getElementById(sectionId).classList.add('active');
+            
+            // 更新导航按钮状态
+            const buttons = document.querySelectorAll('nav button');
+            buttons.forEach(button => {
+                button.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 重新渲染数学公式
+            if (window.MathJax) {
+                window.MathJax.typeset();
+            }
+
+            // 如果切换到动画章节，初始化动画
+            if (sectionId === 'animation') {
+                initAnimations();
+            }
+        }
+
+        // 动画相关变量
+        let familyAnimationId;
+        let slopeAnimationId;
+        let initialAnimationId;
+
+        // 初始化所有动画
+        function initAnimations() {
+            initFamilyAnimation();
+            initSlopeFieldAnimation();
+            initInitialValueAnimation();
+        }
+
+        // 原函数族动画
+        function initFamilyAnimation() {
+            const canvas = document.getElementById('familyCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const margin = 40;
+            const graphWidth = width - 2 * margin;
+            const graphHeight = height - 2 * margin;
+
+            function drawAxes() {
+                ctx.clearRect(0, 0, width, height);
+                
+                // 绘制坐标轴
+                ctx.beginPath();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                
+                // X轴
+                ctx.moveTo(margin, height - margin);
+                ctx.lineTo(width - margin, height - margin);
+                
+                // Y轴
+                ctx.moveTo(margin, margin);
+                ctx.lineTo(margin, height - margin);
+                ctx.stroke();
+                
+                // 绘制刻度
+                ctx.fillStyle = '#333';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                
+                // X轴刻度
+                for (let i = -2; i <= 2; i++) {
+                    if (i === 0) continue;
+                    const x = margin + (i + 2) * graphWidth / 4;
+                    ctx.beginPath();
+                    ctx.moveTo(x, height - margin - 5);
+                    ctx.lineTo(x, height - margin + 5);
+                    ctx.stroke();
+                    ctx.fillText(i.toString(), x, height - margin + 20);
+                }
+                
+                // Y轴刻度
+                ctx.textAlign = 'right';
+                for (let i = -2; i <= 2; i++) {
+                    if (i === 0) continue;
+                    const y = height - margin - (i + 2) * graphHeight / 4;
+                    ctx.beginPath();
+                    ctx.moveTo(margin - 5, y);
+                    ctx.lineTo(margin + 5, y);
+                    ctx.stroke();
+                    ctx.fillText(i.toString(), margin - 10, y + 5);
+                }
+            }
+
+            function drawFunction(C) {
+                drawAxes();
+                
+                // 绘制函数 y = x^2/2 + C
+                ctx.beginPath();
+                ctx.strokeStyle = '#667eea';
+                ctx.lineWidth = 3;
+                
+                let first = true;
+                for (let x = -2; x <= 2; x += 0.05) {
+                    const px = margin + (x + 2) * graphWidth / 4;
+                    const y = x * x / 2 + C;
+                    const py = height - margin - (y + 2) * graphHeight / 4;
+                    
+                    if (py >= margin && py <= height - margin) {
+                        if (first) {
+                            ctx.moveTo(px, py);
+                            first = false;
+                        } else {
+                            ctx.lineTo(px, py);
+                        }
+                    }
+                }
+                ctx.stroke();
+                
+                // 显示当前C值
+                ctx.fillStyle = '#667eea';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`y = x²/2 + ${C.toFixed(1)}`, width / 2, 30);
+            }
+
+            window.updateFamily = function() {
+                const slider = document.getElementById('constantSlider');
+                const valueDisplay = document.getElementById('constantValue');
+                const C = parseFloat(slider.value);
+                
+                valueDisplay.textContent = C.toFixed(1);
+                drawFunction(C);
+            };
+
+            window.showAllCurves = function() {
+                drawAxes();
+                
+                // 绘制多条曲线
+                for (let C = -2; C <= 2; C += 0.5) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = `hsl(${(C + 2) * 60}, 70%, 50%)`;
+                    ctx.lineWidth = 2;
+                    
+                    let first = true;
+                    for (let x = -2; x <= 2; x += 0.05) {
+                        const px = margin + (x + 2) * graphWidth / 4;
+                        const y = x * x / 2 + C;
+                        const py = height - margin - (y + 2) * graphHeight / 4;
+                        
+                        if (py >= margin && py <= height - margin) {
+                            if (first) {
+                                ctx.moveTo(px, py);
+                                first = false;
+                            } else {
+                                ctx.lineTo(px, py);
+                            }
+                        }
+                    }
+                    ctx.stroke();
+                }
+                
+                // 添加说明文字
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('曲线族：y = x²/2 + C', width / 2, 30);
+            };
+
+            window.resetFamily = function() {
+                document.getElementById('constantSlider').value = 0;
+                document.getElementById('constantValue').textContent = '0';
+                drawFunction(0);
+            };
+
+            // 初始绘制
+            drawFunction(0);
+        }
+
+        // 斜率场动画
+        function initSlopeFieldAnimation() {
+            const canvas = document.getElementById('slopeCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const margin = 40;
+            const graphWidth = width - 2 * margin;
+            const graphHeight = height - 2 * margin;
+
+            function drawAxes() {
+                ctx.clearRect(0, 0, width, height);
+                
+                ctx.beginPath();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.moveTo(margin, height - margin);
+                ctx.lineTo(width - margin, height - margin);
+                ctx.moveTo(margin, margin);
+                ctx.lineTo(margin, height - margin);
+                ctx.stroke();
+            }
+
+            window.startSlopeField = function() {
+                drawAxes();
+                
+                // 绘制斜率场 f(x) = x
+                const step = 20;
+                for (let i = margin; i < width - margin; i += step) {
+                    for (let j = margin; j < height - margin; j += step) {
+                        const x = (i - margin) * 4 / graphWidth - 2;
+                        const y = -(j - height + margin) * 4 / graphHeight - 2;
+                        
+                        const slope = x; // f(x) = x
+                        const angle = Math.atan(slope);
+                        const length = 8;
+                        
+                        ctx.beginPath();
+                        ctx.strokeStyle = '#ff6b6b';
+                        ctx.lineWidth = 2;
+                        ctx.moveTo(i - length * Math.cos(angle), j - length * Math.sin(angle));
+                        ctx.lineTo(i + length * Math.cos(angle), j + length * Math.sin(angle));
+                        ctx.stroke();
+                    }
+                }
+                
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('斜率场：dy/dx = x', width / 2, 30);
+            };
+
+            window.drawIntegralCurve = function() {
+                // 绘制积分曲线 y = x^2/2 + C
+                ctx.beginPath();
+                ctx.strokeStyle = '#667eea';
+                ctx.lineWidth = 3;
+                
+                let first = true;
+                for (let x = -2; x <= 2; x += 0.05) {
+                    const px = margin + (x + 2) * graphWidth / 4;
+                    const y = x * x / 2;
+                    const py = height - margin - (y + 2) * graphHeight / 4;
+                    
+                    if (py >= margin && py <= height - margin) {
+                        if (first) {
+                            ctx.moveTo(px, py);
+                            first = false;
+                        } else {
+                            ctx.lineTo(px, py);
+                        }
+                    }
+                }
+                ctx.stroke();
+            };
+
+            drawAxes();
+        }
+
+        // 初值问题动画
+        function initInitialValueAnimation() {
+            const canvas = document.getElementById('initialCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const margin = 40;
+            const graphWidth = width - 2 * margin;
+            const graphHeight = height - 2 * margin;
+
+            function drawAxes() {
+                ctx.clearRect(0, 0, width, height);
+                
+                ctx.beginPath();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.moveTo(margin, height - margin);
+                ctx.lineTo(width - margin, height - margin);
+                ctx.moveTo(margin, margin);
+                ctx.lineTo(margin, height - margin);
+                ctx.stroke();
+            }
+
+            window.updateInitial = function() {
+                const x0 = parseFloat(document.getElementById('initialX').value);
+                const y0 = parseFloat(document.getElementById('initialY').value);
+                
+                document.getElementById('initialXValue').textContent = x0.toFixed(1);
+                document.getElementById('initialYValue').textContent = y0.toFixed(1);
+                
+                drawAxes();
+                
+                // 绘制曲线族（浅色）
+                for (let C = -3; C <= 3; C += 0.5) {
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(102, 126, 234, 0.3)';
+                    ctx.lineWidth = 1;
+                    
+                    let first = true;
+                    for (let x = -3; x <= 3; x += 0.05) {
+                        const px = margin + (x + 3) * graphWidth / 6;
+                        const y = x * x / 2 + C;
+                        const py = height - margin - (y + 3) * graphHeight / 6;
+                        
+                        if (py >= margin && py <= height - margin) {
+                            if (first) {
+                                ctx.moveTo(px, py);
+                                first = false;
+                            } else {
+                                ctx.lineTo(px, py);
+                            }
+                        }
+                    }
+                    ctx.stroke();
+                }
+                
+                // 计算积分常数
+                const C = y0 - x0 * x0 / 2;
+                
+                // 绘制特解曲线
+                ctx.beginPath();
+                ctx.strokeStyle = '#ff6b6b';
+                ctx.lineWidth = 3;
+                
+                let first = true;
+                for (let x = -3; x <= 3; x += 0.05) {
+                    const px = margin + (x + 3) * graphWidth / 6;
+                    const y = x * x / 2 + C;
+                    const py = height - margin - (y + 3) * graphHeight / 6;
+                    
+                    if (py >= margin && py <= height - margin) {
+                        if (first) {
+                            ctx.moveTo(px, py);
+                            first = false;
+                        } else {
+                            ctx.lineTo(px, py);
+                        }
+                    }
+                }
+                ctx.stroke();
+                
+                // 绘制初始点
+                const px0 = margin + (x0 + 3) * graphWidth / 6;
+                const py0 = height - margin - (y0 + 3) * graphHeight / 6;
+                
+                ctx.beginPath();
+                ctx.fillStyle = '#ff6b6b';
+                ctx.arc(px0, py0, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // 显示信息
+                ctx.fillStyle = '#333';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`初值：(${x0.toFixed(1)}, ${y0.toFixed(1)})`, width / 2, 30);
+                ctx.fillText(`特解：y = x²/2 + ${C.toFixed(1)}`, width / 2, 50);
+            };
+
+            updateInitial();
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化MathJax
+            if (typeof MathJax !== 'undefined') {
+                MathJax.typesetPromise().then(() => {
+                    console.log('MathJax公式渲染完成');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

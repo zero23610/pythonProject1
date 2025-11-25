@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>线性组合：颜色混合游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #48bb78;
+            --error-color: #f56565;
+            --warning-color: #ed8936;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: var(--bg-gradient);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            animation: slideDown 0.5s ease-out;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            background: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .tab-button.active {
+            background: var(--bg-gradient);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 20px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .color-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .color-input {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 10px;
+            transition: var(--transition);
+        }
+
+        .color-input:hover {
+            background: #edf2f7;
+        }
+
+        .color-preview {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .coefficient-slider {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .coefficient-slider label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #cbd5e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .coefficient-value {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .result-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .result-color {
+            width: 200px;
+            height: 200px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+
+        .formula-display {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary-color);
+            width: 100%;
+        }
+
+        .target-challenge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .target-color {
+            width: 100px;
+            height: 100px;
+            border-radius: 15px;
+            margin: 20px auto;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--bg-gradient);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: space-around;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-label {
+            font-size: 0.9em;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .knowledge-section {
+            margin-bottom: 30px;
+        }
+
+        .knowledge-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .math-formula {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid var(--secondary-color);
+            overflow-x: auto;
+        }
+
+        .quiz-question {
+            background: #fef5e7;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .quiz-option {
+            padding: 12px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-color);
+            background: #f7fafc;
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success-color);
+            background: #c6f6d5;
+        }
+
+        .quiz-option.incorrect {
+            border-color: var(--error-color);
+            background: #fed7d7;
+        }
+
+        #visualCanvas {
+            width: 100%;
+            height: 400px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: white;
+        }
+
+        .visualization-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tooltip {
+            position: absolute;
+            background: #2d3748;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .tooltip.show {
+            opacity: 1;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .success-animation {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                justify-content: center;
+            }
+
+            .tab-button {
+                padding: 10px 20px;
+                font-size: 1em;
+            }
+
+            .result-color {
+                width: 150px;
+                height: 150px;
+            }
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e2e8f0;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+
+        .step.active {
+            background: var(--bg-gradient);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step.completed {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .feedback-message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .feedback-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .feedback-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border-left: 4px solid var(--error-color);
+        }
+
+        .feedback-info {
+            background: #bee3f8;
+            color: #2c5282;
+            border-left: 4px solid #4299e1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-palette"></i> 线性组合：颜色混合游戏</h1>
+            <p>通过颜色混合理解线性代数中的线性组合概念</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('game')">
+                <i class="fas fa-gamepad"></i> 游戏模式
+            </button>
+            <button class="tab-button" onclick="switchTab('knowledge')">
+                <i class="fas fa-book"></i> 知识库
+            </button>
+            <button class="tab-button" onclick="switchTab('visualization')">
+                <i class="fas fa-chart-line"></i> 可视化
+            </button>
+        </div>
+
+        <!-- 游戏模式 -->
+        <div id="game" class="tab-content active">
+            <div class="card">
+                <div class="target-challenge">
+                    <h3>挑战目标</h3>
+                    <p>使用下方的颜色混合器，创建目标颜色！</p>
+                    <div class="target-color" id="targetColor"></div>
+                    <p id="targetRGB">RGB: (?, ?, ?)</p>
+                </div>
+
+                <div class="step-indicator">
+                    <div class="step active" id="step1">1</div>
+                    <div class="step" id="step2">2</div>
+                    <div class="step" id="step3">3</div>
+                </div>
+
+                <div class="game-area">
+                    <div class="color-selector">
+                        <h3>基础颜色向量</h3>
+                        
+                        <div class="color-input">
+                            <div class="color-preview" id="color1Preview"></div>
+                            <div class="coefficient-slider">
+                                <label>颜色1系数 (α₁): <span class="coefficient-value" id="coef1Value">0.5</span></label>
+                                <input type="range" class="slider" id="coef1" min="0" max="1" step="0.01" value="0.5">
+                            </div>
+                        </div>
+
+                        <div class="color-input">
+                            <div class="color-preview" id="color2Preview"></div>
+                            <div class="coefficient-slider">
+                                <label>颜色2系数 (α₂): <span class="coefficient-value" id="coef2Value">0.3</span></label>
+                                <input type="range" class="slider" id="coef2" min="0" max="1" step="0.01" value="0.3">
+                            </div>
+                        </div>
+
+                        <div class="color-input">
+                            <div class="color-preview" id="color3Preview"></div>
+                            <div class="coefficient-slider">
+                                <label>颜色3系数 (α₃): <span class="coefficient-value" id="coef3Value">0.2</span></label>
+                                <input type="range" class="slider" id="coef3" min="0" max="1" step="0.01" value="0.2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-display">
+                        <h3>混合结果</h3>
+                        <div class="result-color" id="resultColor"></div>
+                        <div class="formula-display">
+                            <p><strong>线性组合公式：</strong></p>
+                            <div id="formulaDisplay"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="feedbackMessage"></div>
+
+                <div class="control-buttons">
+                    <button class="btn btn-success" onclick="checkAnswer()">
+                        <i class="fas fa-check"></i> 检查答案
+                    </button>
+                    <button class="btn btn-warning" onclick="generateNewChallenge()">
+                        <i class="fas fa-redo"></i> 新挑战
+                    </button>
+                    <button class="btn btn-primary" onclick="showHint()">
+                        <i class="fas fa-lightbulb"></i> 提示
+                    </button>
+                </div>
+
+                <div class="score-display">
+                    <div class="score-item">
+                        <div class="score-label">当前分数</div>
+                        <div class="score-value" id="currentScore">0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">尝试次数</div>
+                        <div class="score-value" id="attempts">0</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-label">准确度</div>
+                        <div class="score-value" id="accuracy">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 知识库 -->
+        <div id="knowledge" class="tab-content">
+            <div class="card">
+                <div class="knowledge-section">
+                    <h3><i class="fas fa-graduation-cap"></i> 什么是线性组合？</h3>
+                    <p>线性组合是线性代数的核心概念之一。给定一组向量 v₁, v₂, ..., vₙ 和一组标量（系数）a₁, a₂, ..., aₙ，它们的线性组合定义为：</p>
+                    <div class="math-formula">
+                        \[v = a_1v_1 + a_2v_2 + ... + a_nv_n\]
+                    </div>
+                    <p>在颜色混合中，每个颜色可以表示为RGB三维向量，混合过程就是线性组合的实际应用。</p>
+                </div>
+
+                <div class="knowledge-section">
+                    <h3><i class="fas fa-paint-brush"></i> 颜色向量表示</h3>
+                    <p>在RGB颜色空间中，任何颜色都可以表示为一个三维向量：</p>
+                    <div class="math-formula">
+                        \[\text{颜色} = \begin{bmatrix} R \\ G \\ B \end{bmatrix}, \quad \text{其中} \quad R, G, B \in [0, 255]\]
+                    </div>
+                    <p>例如：</p>
+                    <ul style="margin-left: 20px;">
+                        <li>红色 = [255, 0, 0]</li>
+                        <li>绿色 = [0, 255, 0]</li>
+                        <li>蓝色 = [0, 0, 255]</li>
+                        <li>白色 = [255, 255, 255]</li>
+                        <li>黑色 = [0, 0, 0]</li>
+                    </ul>
+                </div>
+
+                <div class="knowledge-section">
+                    <h3><i class="fas fa-calculator"></i> 颜色混合的数学原理</h3>
+                    <p>当我们混合多种颜色时，实际上是在计算这些颜色向量的线性组合：</p>
+                    <div class="math-formula">
+                        \[\text{混合颜色} = \alpha_1 \cdot \text{颜色}_1 + \alpha_2 \cdot \text{颜色}_2 + \alpha_3 \cdot \text{颜色}_3\]
+                    </div>
+                    <p>其中 α₁, α₂, α₃ 是混合系数，通常满足：</p>
+                    <div class="math-formula">
+                        \[\alpha_1 + \alpha_2 + \alpha_3 = 1, \quad \alpha_i \geq 0\]
+                    </div>
+                    <p>这保证了混合后的颜色仍在有效的RGB范围内。</p>
+                </div>
+
+                <div class="knowledge-section">
+                    <h3><i class="fas fa-tasks"></i> 练习题</h3>
+                    
+                    <div class="quiz-question">
+                        <p><strong>问题1：</strong> 如果红色 [255, 0, 0] 和蓝色 [0, 0, 255] 以 0.5:0.5 的比例混合，结果是什么颜色？</p>
+                        <div class="quiz-options">
+                            <div class="quiz-option" onclick="checkQuizAnswer(this, 'incorrect')">绿色 [0, 255, 0]</div>
+                            <div class="quiz-option" onclick="checkQuizAnswer(this, 'correct')">紫色 [128, 0, 128]</div>
+                            <div class="quiz-option" onclick="checkQuizAnswer(this, 'incorrect')">黄色 [255, 255, 0]</div>
+                            <div class="quiz-option" onclick="checkQuizAnswer(this, 'incorrect')">青色 [0, 255, 255]</div>
+                        </div>
+                    </div>
+
+                    <div class="quiz-question">
+                        <p><strong>问题2：</strong> 线性组合中的系数必须满足什么条件才能保证结果是有效的颜色？</p>
+                        <div class="quiz-options">
+                            <div class="quiz-option" onclick="checkQuizAnswer(this, 'incorrect')">所有系数必须等于1</div>
+                            <div class="quiz-option" onclick="checkQuizAnswer(this, 'correct')">系数之和等于1且非负</div>
+                            <div class="quiz-option" onclick="checkQuizAnswer(this, 'incorrect')">系数可以是任意实数</div>
+                            <div class="quiz-option" onclick="checkQuizAnswer(this, 'incorrect')">系数必须是整数</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="knowledge-section">
+                    <h3><i class="fas fa-link"></i> 线性组合的应用</h3>
+                    <p>线性组合不仅在颜色混合中有应用，还广泛应用于：</p>
+                    <ul style="margin-left: 20px;">
+                        <li><strong>计算机图形学：</strong> 3D变换、光照计算</li>
+                        <li><strong>机器学习：</strong> 特征组合、神经网络</li>
+                        <li><strong>信号处理：</strong> 音频混合、图像处理</li>
+                        <li><strong>经济学：</strong> 投资组合优化</li>
+                        <li><strong>物理学：</strong> 量子态叠加</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 可视化 -->
+        <div id="visualization" class="tab-content">
+            <div class="card">
+                <h3><i class="fas fa-cube"></i> 3D颜色空间可视化</h3>
+                <canvas id="visualCanvas"></canvas>
+                
+                <div class="visualization-controls">
+                    <button class="btn btn-primary" onclick="rotateView()">
+                        <i class="fas fa-sync-alt"></i> 旋转视图
+                    </button>
+                    <button class="btn btn-primary" onclick="resetView()">
+                        <i class="fas fa-undo"></i> 重置视图
+                    </button>
+                    <button class="btn btn-success" onclick="animateLinearCombination()">
+                        <i class="fas fa-play"></i> 播放动画
+                    </button>
+                    <button class="btn btn-warning" onclick="toggleGrid()">
+                        <i class="fas fa-th"></i> 切换网格
+                    </button>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <h4>可视化说明</h4>
+                    <ul style="margin-left: 20px;">
+                        <li>坐标轴：X轴(红色)、Y轴(绿色)、Z轴(蓝色)</li>
+                        <li>基础向量：显示为从原点出发的箭头</li>
+                        <li>线性组合：显示为加权向量的和</li>
+                        <li>结果向量：用粗线表示最终的混合颜色</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态管理
+        const gameState = {
+            baseColors: [
+                { r: 255, g: 0, b: 0 },    // 红色
+                { r: 0, g: 255, b: 0 },    // 绿色
+                { r: 0, g: 0, b: 255 }     // 蓝色
+            ],
+            targetColor: null,
+            currentStep: 1,
+            score: 0,
+            attempts: 0,
+            correctAnswers: 0,
+            coefficients: [0.5, 0.3, 0.2],
+            rotationAngle: 0,
+            showGrid: true,
+            animationId: null
+        };
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGame();
+            setupEventListeners();
+            updateDisplay();
+            generateNewChallenge();
+            
+            // 初始化MathJax
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        });
+
+        // 初始化游戏
+        function initializeGame() {
+            // 设置基础颜色预览
+            gameState.baseColors.forEach((color, index) => {
+                const preview = document.getElementById(`color${index + 1}Preview`);
+                preview.style.backgroundColor = `rgb(${color.r}, ${color.g}, ${color.b})`;
+            });
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            ['coef1', 'coef2', 'coef3'].forEach((id, index) => {
+                const slider = document.getElementById(id);
+                slider.addEventListener('input', function() {
+                    gameState.coefficients[index] = parseFloat(this.value);
+                    document.getElementById(`${id}Value`).textContent = this.value;
+                    updateDisplay();
+                });
+            });
+        }
+
+        // 切换标签页
+        function switchTab(tabName) {
+            // 移除所有active类
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // 添加active类到选中的标签
+            event.target.closest('.tab-button').classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            // 如果切换到可视化标签，初始化canvas
+            if (tabName === 'visualization') {
+                initializeVisualization();
+            }
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            const mixedColor = calculateLinearCombination();
+            const resultColor = document.getElementById('resultColor');
+            resultColor.style.backgroundColor = `rgb(${mixedColor.r}, ${mixedColor.g}, ${mixedColor.b})`;
+            
+            updateFormula();
+        }
+
+        // 计算线性组合
+        function calculateLinearCombination() {
+            let r = 0, g = 0, b = 0;
+            
+            gameState.baseColors.forEach((color, index) => {
+                const coef = gameState.coefficients[index];
+                r += color.r * coef;
+                g += color.g * coef;
+                b += color.b * coef;
+            });
+            
+            // 归一化
+            const sum = gameState.coefficients.reduce((a, b) => a + b, 0);
+            if (sum > 0) {
+                r = Math.round(r / sum);
+                g = Math.round(g / sum);
+                b = Math.round(b / sum);
+            }
+            
+            // 确保在有效范围内
+            r = Math.max(0, Math.min(255, r));
+            g = Math.max(0, Math.min(255, g));
+            b = Math.max(0, Math.min(255, b));
+            
+            return { r, g, b };
+        }
+
+        // 更新公式显示
+        function updateFormula() {
+            const formula = document.getElementById('formulaDisplay');
+            const mixedColor = calculateLinearCombination();
+            
+            let html = `
+                <p>结果向量 = ${gameState.coefficients[0].toFixed(2)} × [255, 0, 0] + 
+                   ${gameState.coefficients[1].toFixed(2)} × [0, 255, 0] + 
+                   ${gameState.coefficients[2].toFixed(2)} × [0, 0, 255]</p>
+                <p>= [${mixedColor.r}, ${mixedColor.g}, ${mixedColor.b}]</p>
+            `;
+            
+            formula.innerHTML = html;
+        }
+
+        // 生成新挑战
+        function generateNewChallenge() {
+            // 随机生成目标颜色
+            const targetCoefs = [
+                Math.random(),
+                Math.random(),
+                Math.random()
+            ];
+            
+            // 归一化
+            const sum = targetCoefs.reduce((a, b) => a + b, 0);
+            targetCoefs.forEach((v, i) => targetCoefs[i] = v / sum);
+            
+            // 计算目标颜色
+            let r = 0, g = 0, b = 0;
+            gameState.baseColors.forEach((color, index) => {
+                r += color.r * targetCoefs[index];
+                g += color.g * targetCoefs[index];
+                b += color.b * targetCoefs[index];
+            });
+            
+            gameState.targetColor = {
+                r: Math.round(r),
+                g: Math.round(g),
+                b: Math.round(b),
+                coefficients: targetCoefs
+            };
+            
+            // 更新目标颜色显示
+            const targetColorDiv = document.getElementById('targetColor');
+            targetColorDiv.style.backgroundColor = `rgb(${gameState.targetColor.r}, ${gameState.targetColor.g}, ${gameState.targetColor.b})`;
+            document.getElementById('targetRGB').textContent = `RGB: (${gameState.targetColor.r}, ${gameState.targetColor.g}, ${gameState.targetColor.b})`;
+            
+            // 重置滑块
+            gameState.coefficients = [0.33, 0.33, 0.34];
+            ['coef1', 'coef2', 'coef3'].forEach((id, index) => {
+                document.getElementById(id).value = gameState.coefficients[index];
+                document.getElementById(`${id}Value`).textContent = gameState.coefficients[index].toFixed(2);
+            });
+            
+            updateDisplay();
+            clearFeedback();
+            updateStepIndicator(1);
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const mixedColor = calculateLinearCombination();
+            const target = gameState.targetColor;
+            
+            // 计算颜色差异
+            const diff = Math.sqrt(
+                Math.pow(mixedColor.r - target.r, 2) +
+                Math.pow(mixedColor.g - target.g, 2) +
+                Math.pow(mixedColor.b - target.b, 2)
+            );
+            
+            gameState.attempts++;
+            
+            if (diff < 30) { // 容差范围
+                gameState.score += Math.round(100 - diff);
+                gameState.correctAnswers++;
+                showFeedback('success', `🎉 完美！颜色差异仅为 ${diff.toFixed(1)}，获得 ${Math.round(100 - diff)} 分！`);
+                updateStepIndicator(3);
+                document.getElementById('resultColor').classList.add('success-animation');
+                setTimeout(() => {
+                    document.getElementById('resultColor').classList.remove('success-animation');
+                }, 500);
+            } else if (diff < 60) {
+                showFeedback('info', `😊 很接近了！颜色差异为 ${diff.toFixed(1)}，再调整一下系数。`);
+                updateStepIndicator(2);
+            } else {
+                showFeedback('error', `😔 还需要努力！颜色差异为 ${diff.toFixed(1)}，仔细观察目标颜色。`);
+            }
+            
+            updateScore();
+        }
+
+        // 显示提示
+        function showHint() {
+            const target = gameState.targetColor;
+            const hint = `提示：目标颜色的系数大约是 α₁≈${target.coefficients[0].toFixed(1)}, α₂≈${target.coefficients[1].toFixed(1)}, α₃≈${target.coefficients[2].toFixed(1)}`;
+            showFeedback('info', hint);
+        }
+
+        // 显示反馈信息
+        function showFeedback(type, message) {
+            const feedbackDiv = document.getElementById('feedbackMessage');
+            feedbackDiv.className = `feedback-message feedback-${type}`;
+            feedbackDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'times-circle' : 'info-circle'}"></i>
+                ${message}
+            `;
+        }
+
+        // 清除反馈
+        function clearFeedback() {
+            document.getElementById('feedbackMessage').innerHTML = '';
+        }
+
+        // 更新步骤指示器
+        function updateStepIndicator(step) {
+            gameState.currentStep = step;
+            for (let i = 1; i <= 3; i++) {
+                const stepDiv = document.getElementById(`step${i}`);
+                stepDiv.classList.remove('active', 'completed');
+                if (i < step) {
+                    stepDiv.classList.add('completed');
+                } else if (i === step) {
+                    stepDiv.classList.add('active');
+                }
+            }
+        }
+
+        // 更新分数显示
+        function updateScore() {
+            document.getElementById('currentScore').textContent = gameState.score;
+            document.getElementById('attempts').textContent = gameState.attempts;
+            const accuracy = gameState.attempts > 0 ? 
+                (gameState.correctAnswers / gameState.attempts * 100).toFixed(1) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+        }
+
+        // 检查练习题答案
+        function checkQuizAnswer(element, correctness) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+                opt.onclick = null;
+            });
+            
+            if (correctness === 'correct') {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                // 显示正确答案
+                options.forEach(opt => {
+                    if (opt.textContent.includes('紫色') || opt.textContent.includes('系数之和等于1')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        // 初始化可视化
+        function initializeVisualization() {
+            const canvas = document.getElementById('visualCanvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 400;
+            
+            drawColorSpace(ctx);
+        }
+
+        // 绘制颜色空间
+        function drawColorSpace(ctx) {
+            const width = ctx.canvas.width;
+            const height = ctx.canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const scale = 0.7;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, width, height);
+            
+            // 绘制背景
+            const gradient = ctx.createLinearGradient(0, 0, width, height);
+            gradient.addColorStop(0, '#f7fafc');
+            gradient.addColorStop(1, '#edf2f7');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+            
+            // 应用旋转
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.rotate(gameState.rotationAngle * Math.PI / 180);
+            
+            // 绘制坐标轴
+            drawAxis(ctx, 150, 0, '#ff0000', 'R');
+            drawAxis(ctx, -75, -130, '#00ff00', 'G');
+            drawAxis(ctx, -75, 130, '#0000ff', 'B');
+            
+            // 绘制基础向量
+            gameState.baseColors.forEach((color, index) => {
+                const coef = gameState.coefficients[index];
+                const colors = ['#ff0000', '#00ff00', '#0000ff'];
+                const positions = [
+                    { x: 150 * coef, y: 0 },
+                    { x: -75 * coef, y: -130 * coef },
+                    { x: -75 * coef, y: 130 * coef }
+                ];
+                
+                drawVector(ctx, 0, 0, positions[index].x, positions[index].y, colors[index], coef.toFixed(2));
+            });
+            
+            // 绘制结果向量
+            const mixedColor = calculateLinearCombination();
+            const resultX = (mixedColor.r / 255) * 150 - (mixedColor.g / 255) * 75 - (mixedColor.b / 255) * 75;
+            const resultY = -(mixedColor.g / 255) * 130 + (mixedColor.b / 255) * 130;
+            
+            ctx.strokeStyle = `rgb(${mixedColor.r}, ${mixedColor.g}, ${mixedColor.b})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(resultX, resultY);
+            ctx.stroke();
+            
+            // 绘制结果点
+            ctx.fillStyle = `rgb(${mixedColor.r}, ${mixedColor.g}, ${mixedColor.b})`;
+            ctx.beginPath();
+            ctx.arc(resultX, resultY, 8, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            ctx.restore();
+            
+            // 绘制网格
+            if (gameState.showGrid) {
+                drawGrid(ctx);
+            }
+        }
+
+        // 绘制坐标轴
+        function drawAxis(ctx, x, y, color, label) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            
+            // 绘制箭头
+            const angle = Math.atan2(y, x);
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x - 10 * Math.cos(angle - 0.5), y - 10 * Math.sin(angle - 0.5));
+            ctx.lineTo(x - 10 * Math.cos(angle + 0.5), y - 10 * Math.sin(angle + 0.5));
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+            
+            // 绘制标签
+            ctx.fillStyle = '#2d3748';
+            ctx.font = 'bold 14px Arial';
+            ctx.fillText(label, x + 10, y + 5);
+        }
+
+        // 绘制向量
+        function drawVector(ctx, x1, y1, x2, y2, color, label) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            
+            // 绘制箭头
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - 8 * Math.cos(angle - 0.4), y2 - 8 * Math.sin(angle - 0.4));
+            ctx.lineTo(x2 - 8 * Math.cos(angle + 0.4), y2 - 8 * Math.sin(angle + 0.4));
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+            
+            // 绘制标签
+            if (label) {
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = '#2d3748';
+                ctx.font = '12px Arial';
+                ctx.fillText(label, (x1 + x2) / 2 + 5, (y1 + y2) / 2 - 5);
+            }
+            
+            ctx.globalAlpha = 1;
+        }
+
+        // 绘制网格
+        function drawGrid(ctx) {
+            const width = ctx.canvas.width;
+            const height = ctx.canvas.height;
+            
+            ctx.strokeStyle = '#cbd5e0';
+            ctx.lineWidth = 0.5;
+            ctx.globalAlpha = 0.3;
+            
+            // 垂直线
+            for (let x = 0; x < width; x += 20) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            
+            // 水平线
+            for (let y = 0; y < height; y += 20) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            ctx.globalAlpha = 1;
+        }
+
+        // 旋转视图
+        function rotateView() {
+            if (gameState.animationId) {
+                cancelAnimationFrame(gameState.animationId);
+            }
+            
+            function animate() {
+                gameState.rotationAngle += 2;
+                if (gameState.rotationAngle >= 360) {
+                    gameState.rotationAngle = 0;
+                }
+                
+                const canvas = document.getElementById('visualCanvas');
+                if (canvas) {
+                    const ctx = canvas.getContext('2d');
+                    drawColorSpace(ctx);
+                }
+                
+                gameState.animationId = requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+
+        // 重置视图
+        function resetView() {
+            if (gameState.animationId) {
+                cancelAnimationFrame(gameState.animationId);
+                gameState.animationId = null;
+            }
+            
+            gameState.rotationAngle = 0;
+            const canvas = document.getElementById('visualCanvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                drawColorSpace(ctx);
+            }
+        }
+
+        // 动画展示线性组合
+        function animateLinearCombination() {
+            let step = 0;
+            const steps = 100;
+            const targetCoefs = [...gameState.coefficients];
+            const startCoefs = [0, 0, 0];
+            
+            if (gameState.animationId) {
+                cancelAnimationFrame(gameState.animationId);
+            }
+            
+            function animate() {
+                step++;
+                
+                // 插值计算
+                gameState.coefficients = startCoefs.map((start, i) => {
+                    return start + (targetCoefs[i] - start) * (step / steps);
+                });
+                
+                // 更新滑块和显示
+                gameState.coefficients.forEach((coef, i) => {
+                    document.getElementById(`coef${i + 1}`).value = coef;
+                    document.getElementById(`coef${i + 1}Value`).textContent = coef.toFixed(2);
+                });
+                
+                updateDisplay();
+                
+                const canvas = document.getElementById('visualCanvas');
+                if (canvas) {
+                    const ctx = canvas.getContext('2d');
+                    drawColorSpace(ctx);
+                }
+                
+                if (step < steps) {
+                    gameState.animationId = requestAnimationFrame(animate);
+                } else {
+                    gameState.coefficients = targetCoefs;
+                    gameState.animationId = null;
+                }
+            }
+            
+            animate();
+        }
+
+        // 切换网格显示
+        function toggleGrid() {
+            gameState.showGrid = !gameState.showGrid;
+            const canvas = document.getElementById('visualCanvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                drawColorSpace(ctx);
+            }
+        }
+    </script>
+</body>
+</html>

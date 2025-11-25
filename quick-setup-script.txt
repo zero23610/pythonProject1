@@ -1,0 +1,277 @@
+# quick-setup.ps1 - PowerPoint Web Viewer 快速安装脚本
+# 使用方法：右键此文件，选择"使用 PowerShell 运行"
+
+Write-Host "=====================================" -ForegroundColor Cyan
+Write-Host "  PowerPoint Web Viewer 快速安装脚本" -ForegroundColor Cyan
+Write-Host "=====================================" -ForegroundColor Cyan
+Write-Host ""
+
+# 检查管理员权限
+$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")
+if (-not $isAdmin) {
+    Write-Host "⚠ 建议以管理员身份运行以获得最佳体验" -ForegroundColor Yellow
+    Write-Host ""
+}
+
+# 设置基础路径
+$basePath = "C:\PowerPointAddins\WebViewer"
+Write-Host "📁 安装路径: $basePath" -ForegroundColor Green
+
+# 创建目录结构
+Write-Host "正在创建目录结构..." -ForegroundColor Yellow
+try {
+    New-Item -ItemType Directory -Force -Path $basePath | Out-Null
+    New-Item -ItemType Directory -Force -Path "$basePath\webapp" | Out-Null
+    New-Item -ItemType Directory -Force -Path "$basePath\assets" | Out-Null
+    Write-Host "✅ 目录创建成功" -ForegroundColor Green
+} catch {
+    Write-Host "❌ 创建目录失败: $_" -ForegroundColor Red
+    Read-Host "按Enter键退出"
+    exit 1
+}
+
+# 创建 index.html
+Write-Host "正在创建 index.html..." -ForegroundColor Yellow
+$indexHtml = @'
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Web Viewer for PowerPoint</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; flex-direction: column; }
+        .container { flex: 1; display: flex; flex-direction: column; padding: 20px; max-width: 100%; }
+        .header { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        h1 { color: #333; font-size: 24px; margin-bottom: 10px; display: flex; align-items: center; }
+        h1::before { content: "🌐"; margin-right: 10px; }
+        .subtitle { color: #666; font-size: 14px; }
+        .control-panel { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .input-group { display: flex; gap: 10px; margin-bottom: 15px; }
+        input[type="url"] { flex: 1; padding: 12px; border: 2px solid #e0e0e0; border-radius: 5px; font-size: 14px; transition: border-color 0.3s; }
+        input[type="url"]:focus { outline: none; border-color: #667eea; }
+        button { padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 5px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+        .quick-links { margin-top: 15px; }
+        .quick-links h3 { color: #333; font-size: 14px; margin-bottom: 10px; }
+        .link-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+        .link-btn { padding: 8px 16px; background: #f5f5f5; color: #333; border: 1px solid #e0e0e0; border-radius: 20px; font-size: 12px; cursor: pointer; transition: all 0.3s; }
+        .link-btn:hover { background: #667eea; color: white; border-color: #667eea; }
+        .viewer-container { flex: 1; background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; min-height: 400px; }
+        #webFrame { flex: 1; width: 100%; border: 2px solid #f0f0f0; border-radius: 5px; min-height: 400px; }
+        .status-message { padding: 10px; margin-bottom: 10px; border-radius: 5px; display: none; }
+        .status-message.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Web Viewer for PowerPoint</h1>
+            <p class="subtitle">在演示文稿中嵌入网页内容，增强教学效果</p>
+        </div>
+        <div class="control-panel">
+            <div class="input-group">
+                <input type="url" id="urlInput" placeholder="输入网页地址 (例如: https://www.wikipedia.org)" />
+                <button onclick="loadWebPage()">加载网页</button>
+            </div>
+            <div id="statusMessage" class="status-message"></div>
+            <div class="quick-links">
+                <h3>快速访问：</h3>
+                <div class="link-buttons">
+                    <button class="link-btn" onclick="quickLoad('https://www.wikipedia.org')">维基百科</button>
+                    <button class="link-btn" onclick="quickLoad('https://www.khanacademy.org')">可汗学院</button>
+                    <button class="link-btn" onclick="quickLoad('https://www.coursera.org')">Coursera</button>
+                    <button class="link-btn" onclick="quickLoad('https://www.ted.com')">TED</button>
+                </div>
+            </div>
+        </div>
+        <div class="viewer-container">
+            <iframe id="webFrame" src="about:blank" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+    </div>
+    <script>
+        Office.onReady((info) => {
+            if (info.host === Office.HostType.PowerPoint) {
+                showMessage('加载项已就绪！', 'info');
+            }
+        });
+        function loadWebPage() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) { showMessage('请输入URL', 'error'); return; }
+            loadUrl(url);
+        }
+        function quickLoad(url) {
+            document.getElementById('urlInput').value = url;
+            loadUrl(url);
+        }
+        function loadUrl(url) {
+            document.getElementById('webFrame').src = url;
+            showMessage('正在加载...', 'info');
+        }
+        function showMessage(msg, type) {
+            const div = document.getElementById('statusMessage');
+            div.textContent = msg;
+            div.className = 'status-message ' + type;
+        }
+    </script>
+</body>
+</html>
+'@
+$indexHtml | Out-File -FilePath "$basePath\webapp\index.html" -Encoding UTF8
+Write-Host "✅ index.html 创建成功" -ForegroundColor Green
+
+# 创建 manifest.xml
+Write-Host "正在创建 manifest.xml..." -ForegroundColor Yellow
+$manifest = @'
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
+  <Id>e1d4e6c8-3a5f-4b9d-8c2e-7f9a1b3d5e8c</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>教学工具开发团队</ProviderName>
+  <DefaultLocale>zh-CN</DefaultLocale>
+  <DisplayName DefaultValue="Web Viewer for PowerPoint"/>
+  <Description DefaultValue="在PowerPoint中嵌入网页内容"/>
+  <IconUrl DefaultValue="http://localhost:3000/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="http://localhost:3000/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="http://localhost:3000/support"/>
+  <AppDomains>
+    <AppDomain>http://localhost:3000</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="http://localhost:3000/webapp/index.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+</OfficeApp>
+'@
+$manifest | Out-File -FilePath "$basePath\manifest.xml" -Encoding UTF8
+Write-Host "✅ manifest.xml 创建成功" -ForegroundColor Green
+
+# 创建 server.js
+Write-Host "正在创建 server.js..." -ForegroundColor Yellow
+$serverJs = @'
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const url = require('url');
+
+const PORT = 3000;
+const mimeTypes = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.png': 'image/png',
+    '.xml': 'application/xml'
+};
+
+const server = http.createServer((req, res) => {
+    let pathname = url.parse(req.url).pathname;
+    if (pathname === '/') pathname = '/webapp/index.html';
+    
+    const filePath = path.join(__dirname, pathname);
+    
+    fs.readFile(filePath, (err, data) => {
+        if (err) {
+            res.writeHead(404);
+            res.end('404 Not Found');
+            return;
+        }
+        
+        const ext = path.extname(filePath);
+        const contentType = mimeTypes[ext] || 'application/octet-stream';
+        
+        res.writeHead(200, {
+            'Content-Type': contentType,
+            'Access-Control-Allow-Origin': '*'
+        });
+        res.end(data);
+    });
+});
+
+server.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+});
+'@
+$serverJs | Out-File -FilePath "$basePath\server.js" -Encoding UTF8
+Write-Host "✅ server.js 创建成功" -ForegroundColor Green
+
+# 创建启动批处理
+Write-Host "正在创建启动脚本..." -ForegroundColor Yellow
+$batch = @'
+@echo off
+echo Starting Web Viewer Server...
+node server.js
+pause
+'@
+$batch | Out-File -FilePath "$basePath\start-server.bat" -Encoding ASCII
+Write-Host "✅ start-server.bat 创建成功" -ForegroundColor Green
+
+Write-Host ""
+Write-Host "=====================================" -ForegroundColor Green
+Write-Host "✅ 文件创建完成！" -ForegroundColor Green
+Write-Host "=====================================" -ForegroundColor Green
+Write-Host ""
+
+# 检查Node.js
+Write-Host "检查 Node.js 安装..." -ForegroundColor Yellow
+try {
+    $nodeVersion = node --version 2>$null
+    if ($nodeVersion) {
+        Write-Host "✅ Node.js 已安装: $nodeVersion" -ForegroundColor Green
+    } else {
+        throw "Node.js not found"
+    }
+} catch {
+    Write-Host "⚠ Node.js 未安装" -ForegroundColor Yellow
+    Write-Host "请访问 https://nodejs.org/ 下载安装" -ForegroundColor Yellow
+    Write-Host ""
+}
+
+# 配置PowerPoint信任中心
+Write-Host ""
+Write-Host "=====================================" -ForegroundColor Cyan
+Write-Host "  配置 PowerPoint 信任中心" -ForegroundColor Cyan
+Write-Host "=====================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "请按照以下步骤手动配置：" -ForegroundColor Yellow
+Write-Host ""
+Write-Host "1. 打开 PowerPoint" -ForegroundColor White
+Write-Host "2. 文件 → 选项 → 信任中心 → 信任中心设置" -ForegroundColor White
+Write-Host "3. 选择'受信任的加载项目录'" -ForegroundColor White
+Write-Host "4. 添加目录: $basePath" -ForegroundColor Green
+Write-Host "5. 勾选'在菜单中显示'" -ForegroundColor White
+Write-Host "6. 确定并重启 PowerPoint" -ForegroundColor White
+Write-Host ""
+
+# 创建桌面快捷方式
+Write-Host "是否创建桌面快捷方式？(Y/N): " -ForegroundColor Cyan -NoNewline
+$createShortcut = Read-Host
+if ($createShortcut -eq 'Y' -or $createShortcut -eq 'y') {
+    $desktop = [Environment]::GetFolderPath("Desktop")
+    $WshShell = New-Object -ComObject WScript.Shell
+    $Shortcut = $WshShell.CreateShortcut("$desktop\启动 Web Viewer 服务器.lnk")
+    $Shortcut.TargetPath = "$basePath\start-server.bat"
+    $Shortcut.WorkingDirectory = $basePath
+    $Shortcut.IconLocation = "powershell.exe,0"
+    $Shortcut.Save()
+    Write-Host "✅ 桌面快捷方式已创建" -ForegroundColor Green
+}
+
+Write-Host ""
+Write-Host "=====================================" -ForegroundColor Green
+Write-Host "  安装完成！" -ForegroundColor Green
+Write-Host "=====================================" -ForegroundColor Green
+Write-Host ""
+Write-Host "下一步操作：" -ForegroundColor Cyan
+Write-Host "1. 运行 $basePath\start-server.bat 启动服务器" -ForegroundColor White
+Write-Host "2. 在 PowerPoint 中配置信任中心（见上方说明）" -ForegroundColor White
+Write-Host "3. 插入 → 我的加载项 → 共享文件夹 → Web Viewer" -ForegroundColor White
+Write-Host ""
+
+Write-Host "按 Enter 键退出..." -ForegroundColor Gray
+Read-Host

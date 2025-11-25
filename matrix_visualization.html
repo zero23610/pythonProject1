@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>矩阵的定义与性质</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #9b59b6;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark-color);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 3px solid var(--primary-color);
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            color: var(--dark-color);
+            transition: all 0.3s ease;
+            position: relative;
+            white-space: nowrap;
+        }
+        
+        .tab:hover {
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        .tab.active {
+            background: white;
+            color: var(--primary-color);
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .card {
+            margin: 20px 0;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card h2, .card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .size-controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .size-controls label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        
+        .size-controls select {
+            padding: 8px 12px;
+            border: 2px solid var(--light-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .size-controls select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .matrix-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .matrix {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .matrix::before {
+            content: '[';
+            position: absolute;
+            left: -5px;
+            top: 0;
+            height: 100%;
+            font-size: 60px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .matrix::after {
+            content: ']';
+            position: absolute;
+            right: -5px;
+            top: 0;
+            height: 100%;
+            font-size: 60px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .matrix-row {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .matrix-cell {
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 2px solid var(--light-color);
+            border-radius: 10px;
+            margin: 3px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .matrix-cell:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+        
+        .matrix-cell input {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            border: none;
+            font-size: 18px;
+            font-weight: 600;
+            background: transparent;
+            color: var(--dark-color);
+        }
+        
+        .matrix-cell input:focus {
+            outline: none;
+            background: rgba(52, 152, 219, 0.05);
+        }
+        
+        .operation {
+            font-size: 36px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0 15px;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .button {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        
+        .button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        .button:disabled {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .button.success {
+            background: linear-gradient(135deg, var(--success-color), #27ae60);
+        }
+        
+        .button.warning {
+            background: linear-gradient(135deg, var(--warning-color), #e67e22);
+        }
+        
+        .formula {
+            background: linear-gradient(135deg, #e8f5e8, #f0f8ff);
+            border: 2px solid var(--success-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 18px;
+        }
+        
+        .knowledge-item {
+            margin: 25px 0;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .exercise {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .quiz-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .options {
+            margin: 15px 0;
+        }
+        
+        .options label {
+            display: block;
+            padding: 10px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .options label:hover {
+            background: #e9ecef;
+        }
+        
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+        
+        .explanation {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: linear-gradient(135deg, #d1ecf1, #b8daff);
+            border-radius: 10px;
+            border-left: 4px solid #004085;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .explanation.show {
+            display: block;
+        }
+        
+        .property-demo {
+            background: linear-gradient(135deg, #e8f5e8, #f0f8ff);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px solid var(--success-color);
+        }
+        
+        .result-display {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .step-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .highlight {
+            background: linear-gradient(135deg, #fffacd, #ffeaa7);
+            border-radius: 5px;
+            padding: 2px 5px;
+            font-weight: bold;
+        }
+        
+        .calculation-input {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .calculation-input input {
+            width: 120px;
+            padding: 10px;
+            border: 2px solid var(--light-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .calculation-input input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: 600;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .feedback.correct {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            border: 2px solid #b1dfbb;
+        }
+        
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            border: 2px solid #f1b0b7;
+        }
+        
+        .interactive-matrix {
+            display: grid;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .matrix-2x2 {
+            grid-template-columns: repeat(2, 80px);
+        }
+        
+        .matrix-3x3 {
+            grid-template-columns: repeat(3, 80px);
+        }
+        
+        .matrix-element {
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--light-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .matrix-element:hover {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+        }
+        
+        .matrix-element input {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            background: transparent;
+        }
+        
+        .matrix-element input:focus {
+            outline: none;
+            background: rgba(52, 152, 219, 0.1);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .tabs {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .tab {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+            
+            .matrix-cell {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .matrix-cell input {
+                font-size: 14px;
+            }
+            
+            .operation {
+                font-size: 24px;
+            }
+            
+            .button {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-th"></i> 矩阵的定义与性质</h1>
+            <p class="subtitle">交互式学习矩阵基础知识，掌握线性代数核心概念</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('basics')">
+                <i class="fas fa-book-open"></i> 基础概念
+            </button>
+            <button class="tab" onclick="switchTab('operations')">
+                <i class="fas fa-calculator"></i> 矩阵运算
+            </button>
+            <button class="tab" onclick="switchTab('properties')">
+                <i class="fas fa-cogs"></i> 矩阵性质
+            </button>
+            <button class="tab" onclick="switchTab('practice')">
+                <i class="fas fa-gamepad"></i> 实践练习
+            </button>
+        </div>
+        
+        <!-- 基础概念 -->
+        <div id="basics" class="tab-content active">
+            <div class="card">
+                <h2><i class="fas fa-lightbulb"></i> 什么是矩阵？</h2>
+                <p>矩阵是按矩形阵列排列的数的集合，通常用大写字母表示。矩阵在数学、物理学、计算机科学等领域都有广泛应用。</p>
+                
+                <div class="formula">
+                    <p><strong>一般形式：</strong></p>
+                    <p>$$A = \begin{bmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots & \vdots & \ddots & \vdots \\ a_{m1} & a_{m2} & \cdots & a_{mn} \end{bmatrix}$$</p>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>矩阵的基本要素</h4>
+                    <p>• <strong>行（Row）：</strong>矩阵的水平排列</p>
+                    <p>• <strong>列（Column）：</strong>矩阵的垂直排列</p>
+                    <p>• <strong>元素：</strong>矩阵中的每个数字，记作 $a_{ij}$</p>
+                    <p>• <strong>维数：</strong>m×n 表示 m 行 n 列</p>
+                </div>
+            </div>
+            
+            <div class="knowledge-item">
+                <h3><i class="fas fa-shapes"></i> 常见矩阵类型</h3>
+                
+                <div class="property-demo">
+                    <h4>1. 方阵（Square Matrix）</h4>
+                    <p>行数等于列数的矩阵</p>
+                    <div class="formula">
+                        $$A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{bmatrix}_{3 \times 3}$$
+                    </div>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>2. 单位矩阵（Identity Matrix）</h4>
+                    <p>主对角线元素为1，其余元素为0的方阵</p>
+                    <div class="formula">
+                        $$I = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$$
+                    </div>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>3. 零矩阵（Zero Matrix）</h4>
+                    <p>所有元素都为0的矩阵</p>
+                    <div class="formula">
+                        $$O = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}$$
+                    </div>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>4. 对角矩阵（Diagonal Matrix）</h4>
+                    <p>非主对角线元素都为0的方阵</p>
+                    <div class="formula">
+                        $$D = \begin{bmatrix} d_1 & 0 & 0 \\ 0 & d_2 & 0 \\ 0 & 0 & d_3 \end{bmatrix}$$
+                    </div>
+                </div>
+            </div>
+            
+            <div class="exercise">
+                <h4><i class="fas fa-pencil-alt"></i> 基础练习</h4>
+                <div class="quiz">
+                    <div class="quiz-item">
+                        <p><strong>问题 1：</strong>下列哪个是3×3单位矩阵？</p>
+                        <div class="options">
+                            <label><input type="radio" name="q1" value="A"> A. $\begin{bmatrix} 1 & 1 & 1 \\ 1 & 1 & 1 \\ 1 & 1 & 1 \end{bmatrix}$</label>
+                            <label><input type="radio" name="q1" value="B"> B. $\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}$</label>
+                            <label><input type="radio" name="q1" value="C"> C. $\begin{bmatrix} 0 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}$</label>
+                            <label><input type="radio" name="q1" value="D"> D. $\begin{bmatrix} 3 & 0 & 0 \\ 0 & 3 & 0 \\ 0 & 0 & 3 \end{bmatrix}$</label>
+                        </div>
+                        <div class="explanation">
+                            <p><strong>正确答案：B</strong></p>
+                            <p>单位矩阵的主对角线元素为1，其余元素为0。选项D是标量矩阵，选项A的所有元素都是1，选项C是零矩阵。</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="button" onclick="checkQuiz(1)">
+                    <i class="fas fa-check"></i> 检查答案
+                </button>
+            </div>
+        </div>
+        
+        <!-- 矩阵运算 -->
+        <div id="operations" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-calculator"></i> 矩阵运算</h2>
+                <p>学习矩阵的基本运算：加法、数乘、乘法和转置。</p>
+            </div>
+            
+            <div class="knowledge-item">
+                <h3><i class="fas fa-plus"></i> 矩阵加法</h3>
+                <p>只有同型矩阵（行数和列数都相等）才能相加，对应元素相加。</p>
+                
+                <div class="formula">
+                    <p><strong>加法公式：</strong></p>
+                    <p>$$A + B = \begin{bmatrix} a_{11}+b_{11} & a_{12}+b_{12} \\ a_{21}+b_{21} & a_{22}+b_{22} \end{bmatrix}$$</p>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>交互式计算器</h4>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                        <div class="interactive-matrix matrix-2x2" id="matrix-a-add">
+                            <input type="number" value="1" onchange="updateAddition()">
+                            <input type="number" value="2" onchange="updateAddition()">
+                            <input type="number" value="3" onchange="updateAddition()">
+                            <input type="number" value="4" onchange="updateAddition()">
+                        </div>
+                        <span class="operation">+</span>
+                        <div class="interactive-matrix matrix-2x2" id="matrix-b-add">
+                            <input type="number" value="5" onchange="updateAddition()">
+                            <input type="number" value="6" onchange="updateAddition()">
+                            <input type="number" value="7" onchange="updateAddition()">
+                            <input type="number" value="8" onchange="updateAddition()">
+                        </div>
+                        <span class="operation">=</span>
+                        <div class="interactive-matrix matrix-2x2" id="matrix-result-add">
+                            <div class="matrix-element">6</div>
+                            <div class="matrix-element">8</div>
+                            <div class="matrix-element">10</div>
+                            <div class="matrix-element">12</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="knowledge-item">
+                <h3><i class="fas fa-times"></i> 数乘运算</h3>
+                <p>标量与矩阵相乘，等于标量与矩阵的每个元素相乘。</p>
+                
+                <div class="formula">
+                    <p><strong>数乘公式：</strong></p>
+                    <p>$$k \cdot A = \begin{bmatrix} k \cdot a_{11} & k \cdot a_{12} \\ k \cdot a_{21} & k \cdot a_{22} \end{bmatrix}$$</p>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>交互式计算器</h4>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                        <input type="number" value="2" id="scalar" onchange="updateScalarMultiplication()" style="width: 60px; text-align: center; font-size: 24px; font-weight: bold;">
+                        <span class="operation">×</span>
+                        <div class="interactive-matrix matrix-2x2" id="matrix-scalar">
+                            <input type="number" value="1" onchange="updateScalarMultiplication()">
+                            <input type="number" value="2" onchange="updateScalarMultiplication()">
+                            <input type="number" value="3" onchange="updateScalarMultiplication()">
+                            <input type="number" value="4" onchange="updateScalarMultiplication()">
+                        </div>
+                        <span class="operation">=</span>
+                        <div class="interactive-matrix matrix-2x2" id="matrix-result-scalar">
+                            <div class="matrix-element">2</div>
+                            <div class="matrix-element">4</div>
+                            <div class="matrix-element">6</div>
+                            <div class="matrix-element">8</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="knowledge-item">
+                <h3><i class="fas fa-project-diagram"></i> 矩阵乘法</h3>
+                <p>矩阵乘法需要满足：第一个矩阵的列数等于第二个矩阵的行数。</p>
+                
+                <div class="formula">
+                    <p><strong>乘法规则：</strong></p>
+                    <p>$$C_{ij} = \sum_{k=1}^{n} A_{ik} \cdot B_{kj}$$</p>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>2×2矩阵乘法示例</h4>
+                    <div class="formula">
+                        <p>$$\begin{bmatrix} a & b \\ c & d \end{bmatrix} \begin{bmatrix} e & f \\ g & h \end{bmatrix} = \begin{bmatrix} ae+bg & af+bh \\ ce+dg & cf+dh \end{bmatrix}$$</p>
+                    </div>
+                </div>
+                
+                <div class="step-card">
+                    <h4>计算步骤演示</h4>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                        <div class="interactive-matrix matrix-2x2" id="matrix-mult-a">
+                            <input type="number" value="1" onchange="updateMultiplication()">
+                            <input type="number" value="2" onchange="updateMultiplication()">
+                            <input type="number" value="3" onchange="updateMultiplication()">
+                            <input type="number" value="4" onchange="updateMultiplication()">
+                        </div>
+                        <span class="operation">×</span>
+                        <div class="interactive-matrix matrix-2x2" id="matrix-mult-b">
+                            <input type="number" value="2" onchange="updateMultiplication()">
+                            <input type="number" value="0" onchange="updateMultiplication()">
+                            <input type="number" value="1" onchange="updateMultiplication()">
+                            <input type="number" value="3" onchange="updateMultiplication()">
+                        </div>
+                        <span class="operation">=</span>
+                        <div class="interactive-matrix matrix-2x2" id="matrix-result-mult">
+                            <div class="matrix-element">4</div>
+                            <div class="matrix-element">6</div>
+                            <div class="matrix-element">10</div>
+                            <div class="matrix-element">12</div>
+                        </div>
+                    </div>
+                    <div id="multiplication-steps" class="result-display"></div>
+                </div>
+            </div>
+            
+            <div class="knowledge-item">
+                <h3><i class="fas fa-exchange-alt"></i> 矩阵转置</h3>
+                <p>矩阵转置是将矩阵的行和列互换，记作 $A^T$。</p>
+                
+                <div class="formula">
+                    <p><strong>转置定义：</strong></p>
+                    <p>若 $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$，则 $A^T = \begin{bmatrix} a & c \\ b & d \end{bmatrix}$</p>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>转置演示</h4>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                        <div>
+                            <p style="text-align: center; margin-bottom: 10px;"><strong>原矩阵 A</strong></p>
+                            <div class="interactive-matrix matrix-2x2" id="matrix-transpose">
+                                <input type="number" value="1" onchange="updateTranspose()">
+                                <input type="number" value="2" onchange="updateTranspose()">
+                                <input type="number" value="3" onchange="updateTranspose()">
+                                <input type="number" value="4" onchange="updateTranspose()">
+                            </div>
+                        </div>
+                        <span class="operation">→</span>
+                        <div>
+                            <p style="text-align: center; margin-bottom: 10px;"><strong>转置 A<sup>T</sup></strong></p>
+                            <div class="interactive-matrix matrix-2x2" id="matrix-result-transpose">
+                                <div class="matrix-element">1</div>
+                                <div class="matrix-element">3</div>
+                                <div class="matrix-element">2</div>
+                                <div class="matrix-element">4</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 矩阵性质 -->
+        <div id="properties" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-cogs"></i> 矩阵的重要性质</h2>
+                <p>理解矩阵运算的性质对于深入学习线性代数至关重要。</p>
+            </div>
+            
+            <div class="knowledge-item">
+                <h3><i class="fas fa-balance-scale"></i> 运算性质</h3>
+                
+                <div class="property-demo">
+                    <h4>1. 加法交换律</h4>
+                    <div class="formula">
+                        <p>$A + B = B + A$</p>
+                    </div>
+                    <p>矩阵加法满足交换律，顺序不影响结果。</p>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>2. 加法结合律</h4>
+                    <div class="formula">
+                        <p>$(A + B) + C = A + (B + C)$</p>
+                    </div>
+                    <p>多个矩阵相加时，运算顺序不影响结果。</p>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>3. 乘法结合律</h4>
+                    <div class="formula">
+                        <p>$(AB)C = A(BC)$</p>
+                    </div>
+                    <p>矩阵乘法满足结合律，但<span class="highlight">不满足交换律</span>。</p>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>4. 分配律</h4>
+                    <div class="formula">
+                        <p>$A(B + C) = AB + AC$</p>
+                        <p>$(A + B)C = AC + BC$</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="knowledge-item">
+                <h3><i class="fas fa-sync-alt"></i> 转置性质</h3>
+                
+                <div class="property-demo">
+                    <h4>转置运算的重要性质</h4>
+                    <div class="formula">
+                        <p>1. $(A^T)^T = A$</p>
+                        <p>2. $(A + B)^T = A^T + B^T$</p>
+                        <p>3. $(kA)^T = kA^T$</p>
+                        <p>4. $(AB)^T = B^T A^T$（注意顺序变化）</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="knowledge-item">
+                <h3><i class="fas fa-key"></i> 特殊矩阵性质</h3>
+                
+                <div class="property-demo">
+                    <h4>1. 对称矩阵</h4>
+                    <p>满足 $A = A^T$ 的矩阵称为对称矩阵</p>
+                    <div class="formula">
+                        <p>$A = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & 5 \\ 3 & 5 & 6 \end{bmatrix}$</p>
+                    </div>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>2. 反对称矩阵</h4>
+                    <p>满足 $A = -A^T$ 的矩阵称为反对称矩阵</p>
+                    <div class="formula">
+                        <p>$A = \begin{bmatrix} 0 & 2 & -3 \\ -2 & 0 & 5 \\ 3 & -5 & 0 \end{bmatrix}$</p>
+                    </div>
+                </div>
+                
+                <div class="property-demo">
+                    <h4>3. 正交矩阵</h4>
+                    <p>满足 $A^T A = I$ 的矩阵称为正交矩阵</p>
+                    <div class="formula">
+                        <p>性质：$A^{-1} = A^T$</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="exercise">
+                <h4><i class="fas fa-pencil-alt"></i> 性质练习</h4>
+                <div class="quiz">
+                    <div class="quiz-item">
+                        <p><strong>问题：</strong>如果矩阵 $A$ 是 $3 \times 2$ 矩阵，$B$ 是 $2 \times 4$ 矩阵，那么 $AB$ 的维数是？</p>
+                        <div class="options">
+                            <label><input type="radio" name="q2" value="A"> A. $2 \times 3$</label>
+                            <label><input type="radio" name="q2" value="B"> B. $3 \times 4$</label>
+                            <label><input type="radio" name="q2" value="C"> C. $2 \times 4$</label>
+                            <label><input type="radio" name="q2" value="D"> D. 无法相乘</label>
+                        </div>
+                        <div class="explanation">
+                            <p><strong>正确答案：B</strong></p>
+                            <p>矩阵乘法规则：$(m \times n) \times (n \times p) = (m \times p)$</p>
+                            <p>所以 $(3 \times 2) \times (2 \times 4) = (3 \times 4)$</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="button" onclick="checkQuiz(2)">
+                    <i class="fas fa-check"></i> 检查答案
+                </button>
+            </div>
+        </div>
+        
+        <!-- 实践练习 -->
+        <div id="practice" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-gamepad"></i> 矩阵运算练习</h2>
+                <p>通过实际操作加深对矩阵运算的理解。</p>
+                
+                <div class="size-controls">
+                    <label>
+                        选择运算类型:
+                        <select id="operation-type" onchange="updateOperationType()">
+                            <option value="add">矩阵加法</option>
+                            <option value="scalar">数乘运算</option>
+                            <option value="multiply">矩阵乘法</option>
+                            <option value="transpose">矩阵转置</option>
+                        </select>
+                    </label>
+                    <button class="button" onclick="generateRandomProblem()">
+                        <i class="fas fa-dice"></i> 随机生成题目
+                    </button>
+                    <button class="button warning" onclick="resetPractice()">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card" id="practice-area">
+                <h3><i class="fas fa-edit"></i> 练习区域</h3>
+                <div id="practice-content">
+                    <!-- 这里将动态生成练习内容 -->
+                </div>
+                
+                <div class="button-group">
+                    <button class="button success" onclick="checkPracticeResult()">
+                        <i class="fas fa-check"></i> 检查答案
+                    </button>
+                    <button class="button" onclick="showSolution()">
+                        <i class="fas fa-lightbulb"></i> 显示解答
+                    </button>
+                </div>
+                
+                <div id="practice-feedback" class="feedback" style="display: none;"></div>
+                <div id="practice-solution" class="step-card" style="display: none;"></div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-trophy"></i> 综合测试</h3>
+                <div class="quiz">
+                    <div class="quiz-item">
+                        <p><strong>问题 1：</strong>计算矩阵 $A = \begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}$ 和 $B = \begin{bmatrix} 1 & 2 \\ 3 & 0 \end{bmatrix}$ 的乘积 $AB$</p>
+                        <div class="options">
+                            <label><input type="radio" name="q3" value="A"> A. $\begin{bmatrix} 5 & 4 \\ 9 & 0 \end{bmatrix}$</label>
+                            <label><input type="radio" name="q3" value="B"> B. $\begin{bmatrix} 5 & 4 \\ 0 & 9 \end{bmatrix}$</label>
+                            <label><input type="radio" name="q3" value="C"> C. $\begin{bmatrix} 2 & 2 \\ 3 & 3 \end{bmatrix}$</label>
+                            <label><input type="radio" name="q3" value="D"> D. $\begin{bmatrix} 4 & 2 \\ 3 & 0 \end{bmatrix}$</label>
+                        </div>
+                        <div class="explanation">
+                            <p><strong>正确答案：A</strong></p>
+                            <p>计算过程：</p>
+                            <p>$c_{11} = 2 \times 1 + 1 \times 3 = 5$</p>
+                            <p>$c_{12} = 2 \times 2 + 1 \times 0 = 4$</p>
+                            <p>$c_{21} = 0 \times 1 + 3 \times 3 = 9$</p>
+                            <p>$c_{22} = 0 \times 2 + 3 \times 0 = 0$</p>
+                        </div>
+                    </div>
+                    
+                    <div class="quiz-item">
+                        <p><strong>问题 2：</strong>如果矩阵 $A$ 是对称矩阵，那么 $(A^2)^T$ 等于：</p>
+                        <div class="options">
+                            <label><input type="radio" name="q4" value="A"> A. $A^2$</label>
+                            <label><input type="radio" name="q4" value="B"> B. $(A^T)^2$</label>
+                            <label><input type="radio" name="q4" value="C"> C. $A$</label>
+                            <label><input type="radio" name="q4" value="D"> D. 以上都对</label>
+                        </div>
+                        <div class="explanation">
+                            <p><strong>正确答案：D</strong></p>
+                            <p>因为 $A$ 是对称矩阵，所以 $A = A^T$</p>
+                            <p>$(A^2)^T = (A^T)^T(A^T) = AA^T = A \cdot A = A^2$</p>
+                            <p>$(A^T)^2 = A^2$（因为 $A^T = A$）</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="button" onclick="checkQuiz(3)">
+                    <i class="fas fa-check"></i> 检查答案
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态
+        let practiceState = {
+            operationType: 'add',
+            matrixA: [[1, 2], [3, 4]],
+            matrixB: [[5, 6], [7, 8]],
+            scalar: 2,
+            userResult: null,
+            correctResult: null
+        };
+        
+        // 初始化
+        window.onload = function() {
+            updateAddition();
+            updateScalarMultiplication();
+            updateMultiplication();
+            updateTranspose();
+            generatePracticeContent();
+            // 重新渲染数学公式
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        };
+        
+        // 切换标签页
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // 重新渲染数学公式
+            setTimeout(() => {
+                if (window.MathJax) {
+                    MathJax.typesetPromise();
+                }
+            }, 100);
+        }
+        
+        // 更新矩阵加法
+        function updateAddition() {
+            const matrixA = document.getElementById('matrix-a-add').querySelectorAll('input');
+            const matrixB = document.getElementById('matrix-b-add').querySelectorAll('input');
+            const result = document.getElementById('matrix-result-add').children;
+            
+            for (let i = 0; i < 4; i++) {
+                const a = parseFloat(matrixA[i].value) || 0;
+                const b = parseFloat(matrixB[i].value) || 0;
+                result[i].textContent = a + b;
+            }
+        }
+        
+        // 更新数乘运算
+        function updateScalarMultiplication() {
+            const scalar = parseFloat(document.getElementById('scalar').value) || 0;
+            const matrix = document.getElementById('matrix-scalar').querySelectorAll('input');
+            const result = document.getElementById('matrix-result-scalar').children;
+            
+            for (let i = 0; i < 4; i++) {
+                const value = parseFloat(matrix[i].value) || 0;
+                result[i].textContent = scalar * value;
+            }
+        }
+        
+        // 更新矩阵乘法
+        function updateMultiplication() {
+            const matrixA = document.getElementById('matrix-mult-a').querySelectorAll('input');
+            const matrixB = document.getElementById('matrix-mult-b').querySelectorAll('input');
+            const result = document.getElementById('matrix-result-mult').children;
+            
+            const a = Array.from(matrixA).map(input => parseFloat(input.value) || 0);
+            const b = Array.from(matrixB).map(input => parseFloat(input.value) || 0);
+            
+            // 2x2矩阵乘法
+            const c11 = a[0] * b[0] + a[1] * b[2];
+            const c12 = a[0] * b[1] + a[1] * b[3];
+            const c21 = a[2] * b[0] + a[3] * b[2];
+            const c22 = a[2] * b[1] + a[3] * b[3];
+            
+            result[0].textContent = c11;
+            result[1].textContent = c12;
+            result[2].textContent = c21;
+            result[3].textContent = c22;
+            
+            // 显示计算步骤
+            const stepsDiv = document.getElementById('multiplication-steps');
+            stepsDiv.innerHTML = `
+                <h4>计算步骤：</h4>
+                <p>$c_{11} = ${a[0]} \\times ${b[0]} + ${a[1]} \\times ${b[2]} = ${c11}$</p>
+                <p>$c_{12} = ${a[0]} \\times ${b[1]} + ${a[1]} \\times ${b[3]} = ${c12}$</p>
+                <p>$c_{21} = ${a[2]} \\times ${b[0]} + ${a[3]} \\times ${b[2]} = ${c21}$</p>
+                <p>$c_{22} = ${a[2]} \\times ${b[1]} + ${a[3]} \\times ${b[3]} = ${c22}$</p>
+            `;
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise([stepsDiv]);
+            }
+        }
+        
+        // 更新矩阵转置
+        function updateTranspose() {
+            const matrix = document.getElementById('matrix-transpose').querySelectorAll('input');
+            const result = document.getElementById('matrix-result-transpose').children;
+            
+            const values = Array.from(matrix).map(input => parseFloat(input.value) || 0);
+            
+            // 转置：[a b; c d] -> [a c; b d]
+            result[0].textContent = values[0]; // a
+            result[1].textContent = values[2]; // c
+            result[2].textContent = values[1]; // b
+            result[3].textContent = values[3]; // d
+        }
+        
+        // 更新练习类型
+        function updateOperationType() {
+            practiceState.operationType = document.getElementById('operation-type').value;
+            generatePracticeContent();
+        }
+        
+        // 生成练习内容
+        function generatePracticeContent() {
+            const type = practiceState.operationType;
+            const content = document.getElementById('practice-content');
+            
+            switch (type) {
+                case 'add':
+                    content.innerHTML = generateAdditionPractice();
+                    break;
+                case 'scalar':
+                    content.innerHTML = generateScalarPractice();
+                    break;
+                case 'multiply':
+                    content.innerHTML = generateMultiplicationPractice();
+                    break;
+                case 'transpose':
+                    content.innerHTML = generateTransposePractice();
+                    break;
+            }
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise([content]);
+            }
+        }
+        
+        // 生成加法练习
+        function generateAdditionPractice() {
+            return `
+                <h4>矩阵加法练习</h4>
+                <p>计算下列两个矩阵的和：</p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin: 20px 0;">
+                    <div class="interactive-matrix matrix-2x2" id="practice-a">
+                        <input type="number" value="${practiceState.matrixA[0][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixA[0][1]}" readonly>
+                        <input type="number" value="${practiceState.matrixA[1][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixA[1][1]}" readonly>
+                    </div>
+                    <span class="operation">+</span>
+                    <div class="interactive-matrix matrix-2x2" id="practice-b">
+                        <input type="number" value="${practiceState.matrixB[0][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixB[0][1]}" readonly>
+                        <input type="number" value="${practiceState.matrixB[1][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixB[1][1]}" readonly>
+                    </div>
+                    <span class="operation">=</span>
+                    <div class="interactive-matrix matrix-2x2" id="practice-result">
+                        <input type="number" placeholder="?" class="user-input">
+                        <input type="number" placeholder="?" class="user-input">
+                        <input type="number" placeholder="?" class="user-input">
+                        <input type="number" placeholder="?" class="user-input">
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 生成数乘练习
+        function generateScalarPractice() {
+            return `
+                <h4>数乘运算练习</h4>
+                <p>计算标量与矩阵的乘积：</p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin: 20px 0;">
+                    <div style="font-size: 24px; font-weight: bold;">${practiceState.scalar}</div>
+                    <span class="operation">×</span>
+                    <div class="interactive-matrix matrix-2x2" id="practice-scalar-matrix">
+                        <input type="number" value="${practiceState.matrixA[0][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixA[0][1]}" readonly>
+                        <input type="number" value="${practiceState.matrixA[1][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixA[1][1]}" readonly>
+                    </div>
+                    <span class="operation">=</span>
+                    <div class="interactive-matrix matrix-2x2" id="practice-result">
+                        <input type="number" placeholder="?" class="user-input">
+                        <input type="number" placeholder="?" class="user-input">
+                        <input type="number" placeholder="?" class="user-input">
+                        <input type="number" placeholder="?" class="user-input">
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 生成乘法练习
+        function generateMultiplicationPractice() {
+            return `
+                <h4>矩阵乘法练习</h4>
+                <p>计算下列两个矩阵的乘积：</p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin: 20px 0;">
+                    <div class="interactive-matrix matrix-2x2" id="practice-mult-a">
+                        <input type="number" value="${practiceState.matrixA[0][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixA[0][1]}" readonly>
+                        <input type="number" value="${practiceState.matrixA[1][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixA[1][1]}" readonly>
+                    </div>
+                    <span class="operation">×</span>
+                    <div class="interactive-matrix matrix-2x2" id="practice-mult-b">
+                        <input type="number" value="${practiceState.matrixB[0][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixB[0][1]}" readonly>
+                        <input type="number" value="${practiceState.matrixB[1][0]}" readonly>
+                        <input type="number" value="${practiceState.matrixB[1][1]}" readonly>
+                    </div>
+                    <span class="operation">=</span>
+                    <div class="interactive-matrix matrix-2x2" id="practice-result">
+                        <input type="number" placeholder="?" class="user-input">
+                        <input type="number" placeholder="?" class="user-input">
+                        <input type="number" placeholder="?" class="user-input">
+                        <input type="number" placeholder="?" class="user-input">
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 生成转置练习
+        function generateTransposePractice() {
+            return `
+                <h4>矩阵转置练习</h4>
+                <p>求下列矩阵的转置：</p>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; margin: 20px 0;">
+                    <div>
+                        <p style="text-align: center; margin-bottom: 10px;"><strong>矩阵 A</strong></p>
+                        <div class="interactive-matrix matrix-2x2" id="practice-transpose-a">
+                            <input type="number" value="${practiceState.matrixA[0][0]}" readonly>
+                            <input type="number" value="${practiceState.matrixA[0][1]}" readonly>
+                            <input type="number" value="${practiceState.matrixA[1][0]}" readonly>
+                            <input type="number" value="${practiceState.matrixA[1][1]}" readonly>
+                        </div>
+                    </div>
+                    <span class="operation">→</span>
+                    <div>
+                        <p style="text-align: center; margin-bottom: 10px;"><strong>A<sup>T</sup></strong></p>
+                        <div class="interactive-matrix matrix-2x2" id="practice-result">
+                            <input type="number" placeholder="?" class="user-input">
+                            <input type="number" placeholder="?" class="user-input">
+                            <input type="number" placeholder="?" class="user-input">
+                            <input type="number" placeholder="?" class="user-input">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 生成随机题目
+        function generateRandomProblem() {
+            // 生成随机矩阵
+            for (let i = 0; i < 2; i++) {
+                for (let j = 0; j < 2; j++) {
+                    practiceState.matrixA[i][j] = Math.floor(Math.random() * 9) - 4;
+                    practiceState.matrixB[i][j] = Math.floor(Math.random() * 9) - 4;
+                }
+            }
+            practiceState.scalar = Math.floor(Math.random() * 5) + 1;
+            
+            generatePracticeContent();
+            document.getElementById('practice-feedback').style.display = 'none';
+            document.getElementById('practice-solution').style.display = 'none';
+        }
+        
+        // 检查练习结果
+        function checkPracticeResult() {
+            const userInputs = document.querySelectorAll('.user-input');
+            const userValues = Array.from(userInputs).map(input => parseFloat(input.value) || 0);
+            
+            let correctResult = [];
+            const type = practiceState.operationType;
+            
+            // 计算正确答案
+            switch (type) {
+                case 'add':
+                    correctResult = [
+                        practiceState.matrixA[0][0] + practiceState.matrixB[0][0],
+                        practiceState.matrixA[0][1] + practiceState.matrixB[0][1],
+                        practiceState.matrixA[1][0] + practiceState.matrixB[1][0],
+                        practiceState.matrixA[1][1] + practiceState.matrixB[1][1]
+                    ];
+                    break;
+                case 'scalar':
+                    correctResult = [
+                        practiceState.scalar * practiceState.matrixA[0][0],
+                        practiceState.scalar * practiceState.matrixA[0][1],
+                        practiceState.scalar * practiceState.matrixA[1][0],
+                        practiceState.scalar * practiceState.matrixA[1][1]
+                    ];
+                    break;
+                case 'multiply':
+                    const a = practiceState.matrixA;
+                    const b = practiceState.matrixB;
+                    correctResult = [
+                        a[0][0] * b[0][0] + a[0][1] * b[1][0],
+                        a[0][0] * b[0][1] + a[0][1] * b[1][1],
+                        a[1][0] * b[0][0] + a[1][1] * b[1][0],
+                        a[1][0] * b[0][1] + a[1][1] * b[1][1]
+                    ];
+                    break;
+                case 'transpose':
+                    correctResult = [
+                        practiceState.matrixA[0][0],
+                        practiceState.matrixA[1][0],
+                        practiceState.matrixA[0][1],
+                        practiceState.matrixA[1][1]
+                    ];
+                    break;
+            }
+            
+            // 检查答案
+            let isCorrect = true;
+            for (let i = 0; i < userValues.length; i++) {
+                if (Math.abs(userValues[i] - correctResult[i]) > 0.01) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+            
+            const feedbackDiv = document.getElementById('practice-feedback');
+            if (isCorrect) {
+                feedbackDiv.innerHTML = '<i class="fas fa-check-circle"></i> 太棒了！答案完全正确！';
+                feedbackDiv.className = 'feedback correct';
+            } else {
+                feedbackDiv.innerHTML = '<i class="fas fa-times-circle"></i> 答案不正确，请重新检查计算过程。';
+                feedbackDiv.className = 'feedback incorrect';
+            }
+            feedbackDiv.style.display = 'block';
+            
+            practiceState.correctResult = correctResult;
+        }
+        
+        // 显示解答
+        function showSolution() {
+            const type = practiceState.operationType;
+            const solutionDiv = document.getElementById('practice-solution');
+            let solutionHtml = '';
+            
+            switch (type) {
+                case 'add':
+                    solutionHtml = `
+                        <h4>矩阵加法解答</h4>
+                        <p>对应元素相加：</p>
+                        <p>第1行1列：${practiceState.matrixA[0][0]} + ${practiceState.matrixB[0][0]} = ${practiceState.matrixA[0][0] + practiceState.matrixB[0][0]}</p>
+                        <p>第1行2列：${practiceState.matrixA[0][1]} + ${practiceState.matrixB[0][1]} = ${practiceState.matrixA[0][1] + practiceState.matrixB[0][1]}</p>
+                        <p>第2行1列：${practiceState.matrixA[1][0]} + ${practiceState.matrixB[1][0]} = ${practiceState.matrixA[1][0] + practiceState.matrixB[1][0]}</p>
+                        <p>第2行2列：${practiceState.matrixA[1][1]} + ${practiceState.matrixB[1][1]} = ${practiceState.matrixA[1][1] + practiceState.matrixB[1][1]}</p>
+                    `;
+                    break;
+                case 'scalar':
+                    solutionHtml = `
+                        <h4>数乘运算解答</h4>
+                        <p>每个元素都乘以标量 ${practiceState.scalar}：</p>
+                        <p>第1行1列：${practiceState.scalar} × ${practiceState.matrixA[0][0]} = ${practiceState.scalar * practiceState.matrixA[0][0]}</p>
+                        <p>第1行2列：${practiceState.scalar} × ${practiceState.matrixA[0][1]} = ${practiceState.scalar * practiceState.matrixA[0][1]}</p>
+                        <p>第2行1列：${practiceState.scalar} × ${practiceState.matrixA[1][0]} = ${practiceState.scalar * practiceState.matrixA[1][0]}</p>
+                        <p>第2行2列：${practiceState.scalar} × ${practiceState.matrixA[1][1]} = ${practiceState.scalar * practiceState.matrixA[1][1]}</p>
+                    `;
+                    break;
+                case 'multiply':
+                    const a = practiceState.matrixA;
+                    const b = practiceState.matrixB;
+                    solutionHtml = `
+                        <h4>矩阵乘法解答</h4>
+                        <p>使用矩阵乘法规则计算：</p>
+                        <p>$c_{11} = ${a[0][0]} \\times ${b[0][0]} + ${a[0][1]} \\times ${b[1][0]} = ${a[0][0] * b[0][0] + a[0][1] * b[1][0]}$</p>
+                        <p>$c_{12} = ${a[0][0]} \\times ${b[0][1]} + ${a[0][1]} \\times ${b[1][1]} = ${a[0][0] * b[0][1] + a[0][1] * b[1][1]}$</p>
+                        <p>$c_{21} = ${a[1][0]} \\times ${b[0][0]} + ${a[1][1]} \\times ${b[1][0]} = ${a[1][0] * b[0][0] + a[1][1] * b[1][0]}$</p>
+                        <p>$c_{22} = ${a[1][0]} \\times ${b[0][1]} + ${a[1][1]} \\times ${b[1][1]} = ${a[1][0] * b[0][1] + a[1][1] * b[1][1]}$</p>
+                    `;
+                    break;
+                case 'transpose':
+                    solutionHtml = `
+                        <h4>矩阵转置解答</h4>
+                        <p>将行和列互换：</p>
+                        <p>原矩阵第1行1列 → 转置矩阵第1行1列：${practiceState.matrixA[0][0]}</p>
+                        <p>原矩阵第1行2列 → 转置矩阵第2行1列：${practiceState.matrixA[0][1]}</p>
+                        <p>原矩阵第2行1列 → 转置矩阵第1行2列：${practiceState.matrixA[1][0]}</p>
+                        <p>原矩阵第2行2列 → 转置矩阵第2行2列：${practiceState.matrixA[1][1]}</p>
+                    `;
+                    break;
+            }
+            
+            solutionDiv.innerHTML = solutionHtml;
+            solutionDiv.style.display = 'block';
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise([solutionDiv]);
+            }
+        }
+        
+        // 重置练习
+        function resetPractice() {
+            // 清空用户输入
+            document.querySelectorAll('.user-input').forEach(input => {
+                input.value = '';
+            });
+            
+            // 隐藏反馈和解答
+            document.getElementById('practice-feedback').style.display = 'none';
+            document.getElementById('practice-solution').style.display = 'none';
+        }
+        
+        // 检查知识库测验
+        function checkQuiz(quizNum) {
+            const questions = document.querySelectorAll('.quiz-item');
+            
+            questions.forEach((question, index) => {
+                const selected = question.querySelector(`input[name="q${index+1}"]:checked`);
+                const explanation = question.querySelector('.explanation');
+                
+                if (selected) {
+                    explanation.classList.add('show');
+                }
+            });
+            
+            // 重新渲染数学公式
+            setTimeout(() => {
+                if (window.MathJax) {
+                    MathJax.typesetPromise();
+                }
+            }, 100);
+        }
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 确保MathJax正确加载
+            if (window.MathJax) {
+                MathJax.startup.document.state(0);
+                MathJax.texReset();
+                MathJax.typesetPromise();
+            }
+        });
+        
+        // 为所有交互元素添加MathJax重新渲染
+        function rerenderMath() {
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+    </script>
+</body>
+</html>

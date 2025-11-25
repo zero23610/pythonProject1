@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>线性方程组求解与3D可视化</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            --danger: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            --glass: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --dark: #1a1a2e;
+            --text-dark: #16213e;
+            --text-light: #eee;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            animation: slideInUp 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        h1 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tab {
+            padding: 18px 32px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .tab.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border-bottom-color: #4facfe;
+            box-shadow: 0 4px 20px rgba(79, 172, 254, 0.3);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeInSlide 0.5s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card {
+            margin: 24px 0;
+            padding: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .card h2, .card h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .matrix-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin: 32px 0;
+        }
+        
+        .matrix {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .matrix:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: scale(1.02);
+        }
+        
+        .matrix-cell {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            margin: 4px;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-weight: 600;
+            position: relative;
+        }
+        
+        .matrix-cell:hover {
+            border-color: #4facfe;
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+        }
+        
+        .matrix-cell input {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            border: none;
+            font-size: 18px;
+            font-weight: 600;
+            background: transparent;
+            color: var(--text-dark);
+            border-radius: 10px;
+        }
+        
+        .matrix-cell input:focus {
+            outline: none;
+            background: rgba(79, 172, 254, 0.1);
+        }
+        
+        .matrix-cell.variable {
+            background: var(--primary);
+            color: white;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .button {
+            padding: 14px 32px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .button:hover::before {
+            left: 100%;
+        }
+        
+        .button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+        
+        .button:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        
+        .button:disabled {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+        }
+        
+        .button.success {
+            background: var(--success);
+        }
+        
+        .button.warning {
+            background: var(--warning);
+            color: var(--text-dark);
+        }
+        
+        .button.danger {
+            background: var(--danger);
+        }
+        
+        .plot-container {
+            width: 100%;
+            height: 600px;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin: 24px 0;
+        }
+        
+        .plot-3d-container {
+            width: 100%;
+            height: 700px;
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            margin: 24px 0;
+        }
+        
+        .controls-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 24px 0;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+        }
+        
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .control-group label {
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .control-group input, .control-group select {
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .control-group input:focus, .control-group select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.3);
+        }
+        
+        .equation-display {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-left: 4px solid #4facfe;
+            padding: 24px;
+            border-radius: 12px;
+            margin: 24px 0;
+            color: var(--text-light);
+        }
+        
+        .solution-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 32px;
+            margin: 24px 0;
+            border: 1px solid var(--glass-border);
+            min-height: 250px;
+        }
+        
+        .feedback {
+            padding: 20px;
+            border-radius: 16px;
+            margin: 24px 0;
+            font-weight: 600;
+            animation: slideInUp 0.5s ease-out;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+        
+        .feedback.correct {
+            background: rgba(78, 205, 196, 0.2);
+            color: #4ecdc4;
+            border-color: rgba(78, 205, 196, 0.4);
+        }
+        
+        .feedback.incorrect {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border-color: rgba(255, 107, 107, 0.4);
+        }
+        
+        .visualization-mode {
+            display: flex;
+            gap: 12px;
+            margin: 24px 0;
+            flex-wrap: wrap;
+        }
+        
+        .mode-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .mode-btn.active {
+            background: var(--success);
+            color: white;
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.3);
+        }
+        
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .floating-element {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            from {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            to {
+                transform: translateY(-10vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .matrix-cell {
+                width: 55px;
+                height: 55px;
+            }
+            
+            .controls-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .plot-3d-container {
+                height: 500px;
+            }
+        }
+        
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 18px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements" id="floatingElements"></div>
+    
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calculator"></i> 线性方程组求解与3D可视化</h1>
+            <p class="subtitle">交互式学习线性代数，掌握高斯消元法，体验3D数学之美</p>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('game')">
+                <i class="fas fa-gamepad"></i> 求解器
+            </button>
+            <button class="tab" onclick="switchTab('visualization')">
+                <i class="fas fa-cube"></i> 3D可视化
+            </button>
+            <button class="tab" onclick="switchTab('knowledge')">
+                <i class="fas fa-graduation-cap"></i> 知识库
+            </button>
+        </div>
+        
+        <!-- 求解器模式 -->
+        <div id="game" class="tab-content active">
+            <div class="card">
+                <h2><i class="fas fa-cogs"></i> 方程组设置</h2>
+                
+                <div class="controls-panel">
+                    <div class="control-group">
+                        <label>方程数量</label>
+                        <input type="number" id="rows-input" min="2" max="4" value="2">
+                    </div>
+                    <div class="control-group">
+                        <label>变量数量</label>
+                        <input type="number" id="cols-input" min="2" max="4" value="2">
+                    </div>
+                    <div class="control-group">
+                        <button class="button" onclick="updateMatrixSize()">
+                            <i class="fas fa-sync-alt"></i> 更新大小
+                        </button>
+                    </div>
+                </div>
+                <div id="size-error" class="feedback incorrect" style="display: none;"></div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-project-diagram"></i> 方程组矩阵</h2>
+                <div id="equation-game"></div>
+                
+                <div class="controls-panel">
+                    <button class="button" onclick="generateRandomSystem()">
+                        <i class="fas fa-dice"></i> 随机生成
+                    </button>
+                    <button class="button success" id="solve-btn" onclick="startSolving()">
+                        <i class="fas fa-play"></i> 开始求解
+                    </button>
+                    <button class="button" id="prev-btn" onclick="showPreviousStep()" disabled>
+                        <i class="fas fa-chevron-left"></i> 上一步
+                    </button>
+                    <button class="button" id="next-btn" onclick="showNextStep()" disabled>
+                        <i class="fas fa-chevron-right"></i> 下一步
+                    </button>
+                    <button class="button warning" onclick="resetSystem()">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                </div>
+            </div>
+            
+            <div id="solution-steps" class="solution-card"></div>
+            
+            <div class="card" id="user-solution">
+                <h3><i class="fas fa-user-edit"></i> 验证你的答案</h3>
+                <p style="color: var(--text-light); margin-bottom: 20px;">输入你计算的解：</p>
+                <div id="solution-inputs" class="controls-panel"></div>
+                <button class="button success" onclick="checkSolution()">
+                    <i class="fas fa-check"></i> 检查答案
+                </button>
+                <div id="feedback" class="feedback" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <!-- 3D可视化 -->
+        <div id="visualization" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-cube"></i> 3D数学可视化</h2>
+                <p style="color: var(--text-light); margin-bottom: 20px;">
+                    在三维空间中可视化方程组的几何意义。平面的交线就是方程组的解。
+                </p>
+                
+                <div class="visualization-mode">
+                    <button class="mode-btn active" onclick="setVisualizationMode('3d-planes')" data-mode="3d-planes">
+                        <i class="fas fa-layer-group"></i> 3D平面交线
+                    </button>
+                    <button class="mode-btn" onclick="setVisualizationMode('solution-space')" data-mode="solution-space">
+                        <i class="fas fa-vector-square"></i> 解空间
+                    </button>
+                    <button class="mode-btn" onclick="setVisualizationMode('matrix-transform')" data-mode="matrix-transform">
+                        <i class="fas fa-sync-alt"></i> 矩阵变换
+                    </button>
+                </div>
+                
+                <div class="plot-3d-container">
+                    <div id="three-container"></div>
+                    <div id="loading-3d" class="loading-overlay">
+                        <div class="spinner"></div>
+                        正在加载3D场景...
+                    </div>
+                </div>
+                
+                <div class="controls-panel" id="visualization-controls">
+                    <div class="control-group">
+                        <label>X轴范围</label>
+                        <input type="range" id="x-range" min="5" max="20" value="10" oninput="updateVisualization()">
+                    </div>
+                    <div class="control-group">
+                        <label>Y轴范围</label>
+                        <input type="range" id="y-range" min="5" max="20" value="10" oninput="updateVisualization()">
+                    </div>
+                    <div class="control-group">
+                        <label>Z轴范围</label>
+                        <input type="range" id="z-range" min="5" max="20" value="10" oninput="updateVisualization()">
+                    </div>
+                    <div class="control-group">
+                        <label>透明度</label>
+                        <input type="range" id="opacity" min="0.1" max="1" step="0.1" value="0.7" oninput="updateVisualization()">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-chart-line"></i> 2D截面视图</h2>
+                <div class="plot-container">
+                    <canvas id="canvas"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 知识库 -->
+        <div id="knowledge" class="tab-content">
+            <div class="card">
+                <h2><i class="fas fa-graduation-cap"></i> 线性方程组知识库</h2>
+                <p style="color: var(--text-light);">系统学习线性方程组的理论知识和求解方法。</p>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-lightbulb"></i> 基础概念</h3>
+                <div style="color: var(--text-light); line-height: 1.8;">
+                    <p><strong>线性方程组</strong>是由一个或多个线性方程组成的集合，其中每个方程都是变量的线性组合等于一个常数。</p>
+                    <br>
+                    <p>一般形式：</p>
+                </div>
+                <div class="equation-display">
+                    <p>a₁₁x₁ + a₁₂x₂ + ... + a₁ₙxₙ = b₁</p>
+                    <p>a₂₁x₁ + a₂₂x₂ + ... + a₂ₙxₙ = b₂</p>
+                    <p>...</p>
+                    <p>aₘ₁x₁ + aₘ₂x₂ + ... + aₘₙxₙ = bₘ</p>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-shapes"></i> 几何意义</h3>
+                <div style="color: var(--text-light); line-height: 1.8;">
+                    <p>在几何上，线性方程组的解具有直观的几何意义：</p>
+                    <br>
+                    <ul style="margin-left: 30px;">
+                        <li><strong>二维空间：</strong>每个方程代表一条直线，解是直线的交点</li>
+                        <li><strong>三维空间：</strong>每个方程代表一个平面，解是平面的交线或交点</li>
+                        <li><strong>高维空间：</strong>每个方程代表一个超平面，解是超平面的交集</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-chart-line"></i> 高斯消元法</h3>
+                <div style="color: var(--text-light); line-height: 1.8;">
+                    <p><strong>高斯消元法</strong>是求解线性方程组的基本算法，通过行变换将增广矩阵化为行阶梯形式。</p>
+                    <br>
+                    <p>主要步骤：</p>
+                    <ol style="margin-left: 30px;">
+                        <li><strong>选择主元：</strong>找到当前列的最大元素作为主元</li>
+                        <li><strong>行交换：</strong>如果需要，交换行使主元位于对角线上</li>
+                        <li><strong>消元：</strong>使用主元行消去下方所有行的对应列元素</li>
+                        <li><strong>重复：</strong>对下一列重复上述过程</li>
+                        <li><strong>回代：</strong>从最后一行开始求解变量</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态
+        let currentSystem = {
+            rows: 2,
+            cols: 2,
+            coefficients: [[2, 1], [1, -1]],
+            constants: [5, 1],
+            solution: null,
+            steps: [],
+            currentStep: 0
+        };
+        
+        let scene, camera, renderer, controls;
+        let currentVisualizationMode = '3d-planes';
+        let visualizationObjects = [];
+        
+        // 初始化
+        window.onload = function() {
+            createFloatingElements();
+            renderEquationGame();
+            generateSolutionInputs();
+            setTimeout(() => {
+                init3DVisualization();
+            }, 500);
+        };
+        
+        // 创建浮动元素
+        function createFloatingElements() {
+            const container = document.getElementById('floatingElements');
+            for (let i = 0; i < 50; i++) {
+                const element = document.createElement('div');
+                element.className = 'floating-element';
+                element.style.left = Math.random() * 100 + '%';
+                element.style.animationDelay = Math.random() * 20 + 's';
+                element.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(element);
+            }
+        }
+        
+        // 切换标签页
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (tabId === 'visualization') {
+                setTimeout(() => {
+                    if (!renderer) init3DVisualization();
+                    updateVisualization();
+                    drawEquations();
+                }, 100);
+            }
+        }
+        
+        // 更新矩阵大小
+        function updateMatrixSize() {
+            const rows = parseInt(document.getElementById('rows-input').value);
+            const cols = parseInt(document.getElementById('cols-input').value);
+            const errorDiv = document.getElementById('size-error');
+            
+            if (rows < 2 || rows > 4 || cols < 2 || cols > 4) {
+                errorDiv.textContent = "方程和变量数量必须在2到4之间";
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            errorDiv.style.display = 'none';
+            currentSystem.rows = rows;
+            currentSystem.cols = cols;
+            
+            // 初始化系数
+            currentSystem.coefficients = [];
+            currentSystem.constants = [];
+            for (let i = 0; i < rows; i++) {
+                const row = [];
+                for (let j = 0; j < cols; j++) {
+                    row.push(i === j ? 1 : 0);
+                }
+                currentSystem.coefficients.push(row);
+                currentSystem.constants.push(1);
+            }
+            
+            resetSystem();
+            renderEquationGame();
+            generateSolutionInputs();
+        }
+        
+        // 渲染方程游戏界面
+        function renderEquationGame() {
+            const {rows, cols, coefficients, constants} = currentSystem;
+            
+            let matrixHtml = '<div class="matrix-container">';
+            
+            // 系数矩阵
+            matrixHtml += '<div class="matrix">';
+            for (let i = 0; i < rows; i++) {
+                matrixHtml += '<div style="display: flex; gap: 4px;">';
+                for (let j = 0; j < cols; j++) {
+                    matrixHtml += `
+                        <div class="matrix-cell">
+                            <input type="number" 
+                                   id="coef-${i}-${j}" 
+                                   value="${coefficients[i][j]}" 
+                                   onchange="updateCoefficient(${i}, ${j}, this.value)">
+                        </div>`;
+                }
+                matrixHtml += '</div>';
+            }
+            matrixHtml += '</div>';
+            
+            // 变量矩阵
+            matrixHtml += '<div class="matrix">';
+            for (let i = 0; i < cols; i++) {
+                matrixHtml += `
+                    <div style="display: flex;">
+                        <div class="matrix-cell variable">x<sub>${i+1}</sub></div>
+                    </div>`;
+            }
+            matrixHtml += '</div>';
+            
+            // 等号
+            matrixHtml += '<div style="font-size: 36px; font-weight: bold; color: white; margin: 0 15px;">=</div>';
+            
+            // 常数矩阵
+            matrixHtml += '<div class="matrix">';
+            for (let i = 0; i < rows; i++) {
+                matrixHtml += `
+                    <div style="display: flex;">
+                        <div class="matrix-cell">
+                            <input type="number" 
+                                   id="const-${i}" 
+                                   value="${constants[i]}" 
+                                   onchange="updateConstant(${i}, this.value)">
+                        </div>
+                    </div>`;
+            }
+            matrixHtml += '</div>';
+            matrixHtml += '</div>';
+            
+            // 方程形式显示
+            let equationHtml = '<div class="equation-display"><h3>方程形式：</h3>';
+            for (let i = 0; i < rows; i++) {
+                let equation = '';
+                let hasTerms = false;
+                
+                for (let j = 0; j < cols; j++) {
+                    const coef = coefficients[i][j];
+                    if (coef !== 0) {
+                        if (hasTerms) {
+                            equation += coef > 0 ? ' + ' : ' - ';
+                        } else if (coef < 0) {
+                            equation += '-';
+                        }
+                        
+                        const absCoef = Math.abs(coef);
+                        if (absCoef !== 1) {
+                            equation += absCoef;
+                        }
+                        equation += `x<sub>${j+1}</sub>`;
+                        hasTerms = true;
+                    }
+                }
+                
+                if (!hasTerms) {
+                    equation = '0';
+                }
+                equation += ` = ${constants[i]}`;
+                equationHtml += `<p>${equation}</p>`;
+            }
+            equationHtml += '</div>';
+            
+            document.getElementById('equation-game').innerHTML = matrixHtml + equationHtml;
+        }
+        
+        // 更新系数
+        function updateCoefficient(i, j, value) {
+            currentSystem.coefficients[i][j] = parseFloat(value) || 0;
+            resetSystem();
+            renderEquationGame();
+            updateVisualization();
+        }
+        
+        // 更新常数
+        function updateConstant(i, value) {
+            currentSystem.constants[i] = parseFloat(value) || 0;
+            resetSystem();
+            renderEquationGame();
+            updateVisualization();
+        }
+        
+        // 生成随机方程组
+        function generateRandomSystem() {
+            const {rows, cols} = currentSystem;
+            
+            for (let i = 0; i < rows; i++) {
+                for (let j = 0; j < cols; j++) {
+                    currentSystem.coefficients[i][j] = Math.floor(Math.random() * 9) - 4;
+                }
+                currentSystem.constants[i] = Math.floor(Math.random() * 11) - 5;
+            }
+            
+            resetSystem();
+            renderEquationGame();
+            generateSolutionInputs();
+            updateVisualization();
+        }
+        
+        // 生成解输入框
+        function generateSolutionInputs() {
+            const {cols} = currentSystem;
+            let html = '';
+            
+            for (let i = 0; i < cols; i++) {
+                html += `
+                    <div class="control-group">
+                        <label>x<sub>${i+1}</sub></label>
+                        <input type="number" id="sol-x${i}" step="0.01" placeholder="输入解">
+                    </div>`;
+            }
+            
+            document.getElementById('solution-inputs').innerHTML = html;
+        }
+        
+        // 开始求解
+        function startSolving() {
+            solveSystem();
+            document.getElementById('solve-btn').disabled = true;
+            document.getElementById('next-btn').disabled = false;
+            currentSystem.currentStep = 0;
+            showCurrentStep();
+        }
+        
+        // 高斯消元法求解
+        function solveSystem() {
+            const {rows, cols} = currentSystem;
+            const A = currentSystem.coefficients.map(row => [...row]);
+            const b = [...currentSystem.constants];
+            
+            currentSystem.steps = [];
+            addStep("初始增广矩阵", A, b);
+            
+            // 前向消元
+            for (let k = 0; k < Math.min(rows, cols); k++) {
+                // 选择主元
+                let maxRow = k;
+                for (let i = k + 1; i < rows; i++) {
+                    if (Math.abs(A[i][k]) > Math.abs(A[maxRow][k])) {
+                        maxRow = i;
+                    }
+                }
+                
+                // 检查主元是否为0
+                if (Math.abs(A[maxRow][k]) < 1e-10) {
+                    continue;
+                }
+                
+                // 交换行
+                if (maxRow !== k) {
+                    [A[k], A[maxRow]] = [A[maxRow], A[k]];
+                    [b[k], b[maxRow]] = [b[maxRow], b[k]];
+                    addStep(`交换第${k+1}行和第${maxRow+1}行`, A, b);
+                }
+                
+                // 消元
+                for (let i = k + 1; i < rows; i++) {
+                    const factor = A[i][k] / A[k][k];
+                    for (let j = k; j < cols; j++) {
+                        A[i][j] -= factor * A[k][j];
+                    }
+                    b[i] -= factor * b[k];
+                    
+                    if (Math.abs(factor) > 1e-10) {
+                        addStep(`第${i+1}行 -= ${factor.toFixed(2)} × 第${k+1}行`, A, b);
+                    }
+                }
+            }
+            
+            // 回代求解
+            const solution = new Array(cols).fill(0);
+            let solvable = true;
+            
+            // 检查是否有解
+            for (let i = 0; i < rows; i++) {
+                let allZero = true;
+                for (let j = 0; j < cols; j++) {
+                    if (Math.abs(A[i][j]) > 1e-10) {
+                        allZero = false;
+                        break;
+                    }
+                }
+                if (allZero && Math.abs(b[i]) > 1e-10) {
+                    solvable = false;
+                    break;
+                }
+            }
+            
+            if (solvable) {
+                // 从最后一行开始回代
+                for (let i = Math.min(rows, cols) - 1; i >= 0; i--) {
+                    if (Math.abs(A[i][i]) > 1e-10) {
+                        solution[i] = b[i];
+                        for (let j = i + 1; j < cols; j++) {
+                            solution[i] -= A[i][j] * solution[j];
+                        }
+                        solution[i] /= A[i][i];
+                    }
+                }
+                
+                currentSystem.solution = solution;
+                addStep("最终解", A, b, solution);
+            } else {
+                currentSystem.solution = null;
+                addStep("方程组无解！", A, b);
+            }
+        }
+        
+        // 添加步骤
+        function addStep(description, A, b, solution = null) {
+            currentSystem.steps.push({
+                description,
+                A: A.map(row => [...row]),
+                b: [...b],
+                solution: solution ? [...solution] : null
+            });
+        }
+        
+        // 显示当前步骤
+        function showCurrentStep() {
+            const {steps, currentStep, rows, cols} = currentSystem;
+            
+            if (currentStep >= steps.length) return;
+            
+            const step = steps[currentStep];
+            let html = `
+                <h3 style="color: white;">步骤 ${currentStep + 1} / ${steps.length}</h3>
+                <div style="background: rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 24px; margin: 20px 0;">
+                    <p style="color: white; font-size: 18px; margin-bottom: 20px;"><strong>${step.description}</strong></p>
+                    <div style="display: flex; justify-content: center; overflow-x: auto;">
+                        <div style="background: rgba(255, 255, 255, 0.9); border-radius: 12px; padding: 20px; border: 2px solid rgba(79, 172, 254, 0.3);">`;
+            
+            // 显示增广矩阵
+            for (let i = 0; i < rows; i++) {
+                html += '<div style="display: flex; align-items: center; margin: 5px 0;">';
+                for (let j = 0; j < cols; j++) {
+                    const value = step.A[i][j];
+                    const displayValue = Math.abs(value) < 1e-10 ? '0' : 
+                                       Number.isInteger(value) ? value.toString() : 
+                                       value.toFixed(2);
+                    html += `<div style="width: 70px; height: 50px; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; margin: 2px; background: white; border-radius: 8px; font-weight: 600;">${displayValue}</div>`;
+                }
+                html += '<div style="width: 3px; height: 50px; background: #4facfe; margin: 0 8px; border-radius: 2px;"></div>';
+                const bValue = step.b[i];
+                const displayB = Math.abs(bValue) < 1e-10 ? '0' : 
+                               Number.isInteger(bValue) ? bValue.toString() : 
+                               bValue.toFixed(2);
+                html += `<div style="width: 70px; height: 50px; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; margin: 2px; background: white; border-radius: 8px; font-weight: 600;">${displayB}</div>`;
+                html += '</div>';
+            }
+            
+            html += '</div></div>';
+            
+            // 显示解
+            if (step.solution) {
+                html += '<div style="margin-top: 24px; background: rgba(78, 205, 196, 0.1); border-radius: 12px; padding: 20px; border: 1px solid rgba(78, 205, 196, 0.3);"><h4 style="color: #4ecdc4; margin-bottom: 15px;">解：</h4>';
+                for (let i = 0; i < cols; i++) {
+                    const value = step.solution[i];
+                    const displayValue = Number.isInteger(value) ? value.toString() : value.toFixed(3);
+                    html += `<p style="color: #4ecdc4; font-size: 16px; margin: 8px 0;">x<sub>${i+1}</sub> = ${displayValue}</p>`;
+                }
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            
+            document.getElementById('solution-steps').innerHTML = html;
+            
+            // 更新按钮状态
+            document.getElementById('prev-btn').disabled = currentStep === 0;
+            document.getElementById('next-btn').disabled = currentStep >= steps.length - 1;
+        }
+        
+        // 显示下一步
+        function showNextStep() {
+            if (currentSystem.currentStep < currentSystem.steps.length - 1) {
+                currentSystem.currentStep++;
+                showCurrentStep();
+            }
+        }
+        
+        // 显示上一步
+        function showPreviousStep() {
+            if (currentSystem.currentStep > 0) {
+                currentSystem.currentStep--;
+                showCurrentStep();
+            }
+        }
+        
+        // 重置系统
+        function resetSystem() {
+            currentSystem.solution = null;
+            currentSystem.steps = [];
+            currentSystem.currentStep = 0;
+            document.getElementById('solution-steps').innerHTML = '';
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('solve-btn').disabled = false;
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('prev-btn').disabled = true;
+        }
+        
+        // 检查用户答案
+        function checkSolution() {
+            if (!currentSystem.solution) {
+                showNotification("请先点击'开始求解'按钮求解方程组！", 'warning');
+                return;
+            }
+            
+            const {cols, solution} = currentSystem;
+            let allCorrect = true;
+            let feedback = '';
+            
+            for (let i = 0; i < cols; i++) {
+                const userValue = parseFloat(document.getElementById(`sol-x${i}`).value);
+                const correctValue = solution[i];
+                
+                if (isNaN(userValue) || Math.abs(userValue - correctValue) > 0.01) {
+                    allCorrect = false;
+                    feedback += `x<sub>${i+1}</sub> 不正确 (你的答案: ${userValue || '未填'}, 正确答案: ${correctValue.toFixed(3)})<br>`;
+                }
+            }
+            
+            const feedbackDiv = document.getElementById('feedback');
+            if (allCorrect) {
+                feedbackDiv.innerHTML = '<i class="fas fa-check-circle"></i> 太棒了！答案完全正确！';
+                feedbackDiv.className = 'feedback correct';
+                // 添加成功动画
+                confetti();
+            } else {
+                feedbackDiv.innerHTML = '<i class="fas fa-times-circle"></i> ' + feedback;
+                feedbackDiv.className = 'feedback incorrect';
+            }
+            feedbackDiv.style.display = 'block';
+        }
+        
+        // 成功动画
+        function confetti() {
+            for (let i = 0; i < 50; i++) {
+                const confettiPiece = document.createElement('div');
+                confettiPiece.style.position = 'fixed';
+                confettiPiece.style.width = '10px';
+                confettiPiece.style.height = '10px';
+                confettiPiece.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                confettiPiece.style.left = Math.random() * 100 + 'vw';
+                confettiPiece.style.top = '-10px';
+                confettiPiece.style.zIndex = '9999';
+                confettiPiece.style.borderRadius = '50%';
+                confettiPiece.style.animation = `confetti-fall ${2 + Math.random() * 3}s ease-out forwards`;
+                document.body.appendChild(confettiPiece);
+                
+                setTimeout(() => {
+                    confettiPiece.remove();
+                }, 5000);
+            }
+        }
+        
+        // 添加成功动画CSS
+        const confettiCSS = `
+            @keyframes confetti-fall {
+                to {
+                    transform: translateY(100vh) rotate(720deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        const style = document.createElement('style');
+        style.textContent = confettiCSS;
+        document.head.appendChild(style);
+        
+        // 通知函数
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '15px 25px';
+            notification.style.borderRadius = '10px';
+            notification.style.color = 'white';
+            notification.style.fontWeight = '600';
+            notification.style.zIndex = '10000';
+            notification.style.animation = 'slideInRight 0.5s ease-out';
+            
+            switch (type) {
+                case 'success':
+                    notification.style.background = 'linear-gradient(135deg, #4facfe, #00f2fe)';
+                    break;
+                case 'warning':
+                    notification.style.background = 'linear-gradient(135deg, #ffecd2, #fcb69f)';
+                    notification.style.color = '#333';
+                    break;
+                case 'error':
+                    notification.style.background = 'linear-gradient(135deg, #ff9a9e, #fecfef)';
+                    break;
+                default:
+                    notification.style.background = 'linear-gradient(135deg, #667eea, #764ba2)';
+            }
+            
+            notification.innerHTML = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.5s ease-in forwards';
+                setTimeout(() => {
+                    notification.remove();
+                }, 500);
+            }, 3000);
+        }
+        
+        // 添加通知动画CSS
+        const notificationCSS = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        const notificationStyle = document.createElement('style');
+        notificationStyle.textContent = notificationCSS;
+        document.head.appendChild(notificationStyle);
+        
+        // 初始化3D可视化
+        function init3DVisualization() {
+            const container = document.getElementById('three-container');
+            const loadingDiv = document.getElementById('loading-3d');
+            
+            if (!container) return;
+            
+            try {
+                // 创建场景
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x0a0a1a);
+                
+                // 创建相机
+                const aspect = container.clientWidth / container.clientHeight;
+                camera = new THREE.PerspectiveCamera(75, aspect, 0.1, 1000);
+                camera.position.set(15, 15, 15);
+                
+                // 创建渲染器
+                renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+                renderer.setSize(container.clientWidth, container.clientHeight);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                container.appendChild(renderer.domElement);
+                
+                // 添加轨道控制
+                addOrbitControls();
+                
+                // 添加灯光
+                addLights();
+                
+                // 添加坐标轴
+                addAxes();
+                
+                // 添加网格
+                addGrid();
+                
+                // 开始渲染循环
+                animate();
+                
+                // 隐藏加载界面
+                loadingDiv.style.display = 'none';
+                
+                // 初始化可视化
+                updateVisualization();
+                
+                showNotification('3D场景加载完成！', 'success');
+                
+            } catch (error) {
+                console.error('3D初始化失败:', error);
+                loadingDiv.innerHTML = '<div style="color: #ff6b6b;">3D初始化失败，请刷新页面重试</div>';
+            }
+        }
+        
+        // 添加轨道控制（简化版本）
+        function addOrbitControls() {
+            let isMouseDown = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            
+            renderer.domElement.addEventListener('mousedown', (e) => {
+                isMouseDown = true;
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+            
+            renderer.domElement.addEventListener('mousemove', (e) => {
+                if (!isMouseDown) return;
+                
+                const deltaMove = {
+                    x: e.clientX - previousMousePosition.x,
+                    y: e.clientY - previousMousePosition.y
+                };
+                
+                const spherical = new THREE.Spherical();
+                spherical.setFromVector3(camera.position);
+                
+                spherical.theta -= deltaMove.x * 0.01;
+                spherical.phi += deltaMove.y * 0.01;
+                spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi));
+                
+                camera.position.setFromSpherical(spherical);
+                camera.lookAt(0, 0, 0);
+                
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+            
+            renderer.domElement.addEventListener('mouseup', () => {
+                isMouseDown = false;
+            });
+            
+            renderer.domElement.addEventListener('wheel', (e) => {
+                const scale = e.deltaY > 0 ? 1.1 : 0.9;
+                camera.position.multiplyScalar(scale);
+                camera.position.setLength(Math.max(5, Math.min(50, camera.position.length())));
+            });
+        }
+        
+        // 添加灯光
+        function addLights() {
+            // 环境光
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+            
+            // 主光源
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(20, 20, 20);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            scene.add(directionalLight);
+            
+            // 补充光源
+            const pointLight = new THREE.PointLight(0x4facfe, 0.5, 100);
+            pointLight.position.set(-20, 10, -20);
+            scene.add(pointLight);
+        }
+        
+        // 添加坐标轴
+        function addAxes() {
+            const axesHelper = new THREE.AxesHelper(15);
+            axesHelper.material.linewidth = 3;
+            scene.add(axesHelper);
+            
+            // 添加轴标签
+            const loader = new THREE.FontLoader();
+            // 由于没有字体文件，使用简单的几何体代替标签
+            
+            // X轴标签（红色球体）
+            const xLabel = new THREE.Mesh(
+                new THREE.SphereGeometry(0.3, 8, 6),
+                new THREE.MeshBasicMaterial({ color: 0xff0000 })
+            );
+            xLabel.position.set(16, 0, 0);
+            scene.add(xLabel);
+            
+            // Y轴标签（绿色球体）
+            const yLabel = new THREE.Mesh(
+                new THREE.SphereGeometry(0.3, 8, 6),
+                new THREE.MeshBasicMaterial({ color: 0x00ff00 })
+            );
+            yLabel.position.set(0, 16, 0);
+            scene.add(yLabel);
+            
+            // Z轴标签（蓝色球体）
+            const zLabel = new THREE.Mesh(
+                new THREE.SphereGeometry(0.3, 8, 6),
+                new THREE.MeshBasicMaterial({ color: 0x0000ff })
+            );
+            zLabel.position.set(0, 0, 16);
+            scene.add(zLabel);
+        }
+        
+        // 添加网格
+        function addGrid() {
+            // XY平面网格
+            const gridXY = new THREE.GridHelper(20, 20, 0x444444, 0x222222);
+            gridXY.rotateX(Math.PI / 2);
+            scene.add(gridXY);
+            
+            // XZ平面网格
+            const gridXZ = new THREE.GridHelper(20, 20, 0x444444, 0x222222);
+            scene.add(gridXZ);
+            
+            // YZ平面网格
+            const gridYZ = new THREE.GridHelper(20, 20, 0x444444, 0x222222);
+            gridYZ.rotateZ(Math.PI / 2);
+            scene.add(gridYZ);
+        }
+        
+        // 渲染循环
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // 旋转一些对象以增加动感
+            visualizationObjects.forEach((obj, index) => {
+                if (obj.userData.isPlane) {
+                    obj.rotation.y += 0.001 * (index + 1);
+                }
+            });
+            
+            renderer.render(scene, camera);
+        }
+        
+        // 设置可视化模式
+        function setVisualizationMode(mode) {
+            currentVisualizationMode = mode;
+            
+            // 更新按钮状态
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-mode="${mode}"]`).classList.add('active');
+            
+            updateVisualization();
+        }
+        
+        // 更新3D可视化
+        function updateVisualization() {
+            if (!scene || !renderer) return;
+            
+            // 清除之前的可视化对象
+            visualizationObjects.forEach(obj => {
+                scene.remove(obj);
+            });
+            visualizationObjects = [];
+            
+            const {rows, cols, coefficients, constants} = currentSystem;
+            
+            if (currentVisualizationMode === '3d-planes' && cols === 3) {
+                create3DPlanes();
+            } else if (currentVisualizationMode === 'solution-space') {
+                createSolutionSpace();
+            } else if (currentVisualizationMode === 'matrix-transform') {
+                createMatrixTransform();
+            } else {
+                // 默认显示一些示例几何体
+                createDefaultVisualization();
+            }
+        }
+        
+        // 创建3D平面
+        function create3DPlanes() {
+            const {rows, cols, coefficients, constants} = currentSystem;
+            
+            if (cols !== 3) {
+                createInfoText('3D平面可视化需要3个变量的方程组');
+                return;
+            }
+            
+            const colors = [0x4facfe, 0xff6b6b, 0x4ecdc4, 0xffa726];
+            const range = 10;
+            
+            for (let i = 0; i < rows && i < 4; i++) {
+                const [a, b, c] = coefficients[i];
+                const d = constants[i];
+                
+                // 跳过无效平面
+                if (Math.abs(a) < 1e-10 && Math.abs(b) < 1e-10 && Math.abs(c) < 1e-10) continue;
+                
+                // 创建平面几何体
+                const geometry = new THREE.PlaneGeometry(range * 2, range * 2, 20, 20);
+                
+                // 根据平面方程 ax + by + cz = d 调整顶点
+                const vertices = geometry.attributes.position.array;
+                for (let j = 0; j < vertices.length; j += 3) {
+                    const x = vertices[j];
+                    const y = vertices[j + 1];
+                    
+                    // 计算 z = (d - ax - by) / c
+                    if (Math.abs(c) > 1e-10) {
+                        vertices[j + 2] = (d - a * x - b * y) / c;
+                    } else if (Math.abs(b) > 1e-10) {
+                        // 如果c=0，重新安排为 y = (d - ax - cz) / b
+                        vertices[j + 1] = (d - a * x - c * vertices[j + 2]) / b;
+                    } else if (Math.abs(a) > 1e-10) {
+                        // 如果b,c=0，重新安排为 x = (d - by - cz) / a
+                        vertices[j] = (d - b * vertices[j + 1] - c * vertices[j + 2]) / a;
+                    }
+                }
+                
+                geometry.attributes.position.needsUpdate = true;
+                geometry.computeVertexNormals();
+                
+                // 创建材质
+                const opacity = parseFloat(document.getElementById('opacity')?.value || 0.7);
+                const material = new THREE.MeshPhongMaterial({
+                    color: colors[i],
+                    transparent: true,
+                    opacity: opacity,
+                    side: THREE.DoubleSide,
+                    shininess: 100
+                });
+                
+                // 创建平面网格
+                const plane = new THREE.Mesh(geometry, material);
+                plane.userData.isPlane = true;
+                plane.userData.equation = `${a.toFixed(1)}x + ${b.toFixed(1)}y + ${c.toFixed(1)}z = ${d.toFixed(1)}`;
+                
+                scene.add(plane);
+                visualizationObjects.push(plane);
+                
+                // 添加平面边框
+                const edges = new THREE.EdgesGeometry(geometry);
+                const lineMaterial = new THREE.LineBasicMaterial({ 
+                    color: colors[i], 
+                    opacity: 0.8, 
+                    transparent: true 
+                });
+                const wireframe = new THREE.LineSegments(edges, lineMaterial);
+                scene.add(wireframe);
+                visualizationObjects.push(wireframe);
+            }
+            
+            // 如果有解，标记解点
+            if (currentSystem.solution && currentSystem.solution.length === 3) {
+                const [x, y, z] = currentSystem.solution;
+                const solutionGeometry = new THREE.SphereGeometry(0.5, 16, 12);
+                const solutionMaterial = new THREE.MeshPhongMaterial({ 
+                    color: 0xffd700,
+                    emissive: 0xffd700,
+                    emissiveIntensity: 0.3
+                });
+                const solutionPoint = new THREE.Mesh(solutionGeometry, solutionMaterial);
+                solutionPoint.position.set(x, y, z);
+                
+                // 添加光晕效果
+                const glowGeometry = new THREE.SphereGeometry(0.8, 16, 12);
+                const glowMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xffd700,
+                    transparent: true,
+                    opacity: 0.3
+                });
+                const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+                solutionPoint.add(glow);
+                
+                scene.add(solutionPoint);
+                visualizationObjects.push(solutionPoint);
+            }
+        }
+        
+        // 创建解空间可视化
+        function createSolutionSpace() {
+            const {rows, cols} = currentSystem;
+            
+            // 创建单位立方体框架
+            const boxGeometry = new THREE.BoxGeometry(10, 10, 10);
+            const boxEdges = new THREE.EdgesGeometry(boxGeometry);
+            const boxMaterial = new THREE.LineBasicMaterial({ color: 0x4facfe, opacity: 0.6, transparent: true });
+            const boxWireframe = new THREE.LineSegments(boxEdges, boxMaterial);
+            scene.add(boxWireframe);
+            visualizationObjects.push(boxWireframe);
+            
+            // 创建解空间的向量表示
+            if (currentSystem.solution) {
+                const solution = currentSystem.solution.slice(0, 3); // 取前3维
+                while (solution.length < 3) solution.push(0); // 补充到3维
+                
+                // 解向量
+                const solutionVector = createVector(solution, 0x4ecdc4, '解向量');
+                scene.add(solutionVector);
+                visualizationObjects.push(solutionVector);
+                
+                // 基向量
+                const colors = [0xff6b6b, 0x4facfe, 0xffa726];
+                const labels = ['x轴', 'y轴', 'z轴'];
+                for (let i = 0; i < 3; i++) {
+                    const basis = [0, 0, 0];
+                    basis[i] = solution[i];
+                    const basisVector = createVector(basis, colors[i], labels[i]);
+                    scene.add(basisVector);
+                    visualizationObjects.push(basisVector);
+                }
+            }
+        }
+        
+        // 创建矩阵变换可视化
+        function createMatrixTransform() {
+            // 原始坐标系（单位向量）
+            const originalVectors = [
+                [1, 0, 0], // i
+                [0, 1, 0], // j
+                [0, 0, 1]  // k
+            ];
+            
+            const colors = [0xff6b6b, 0x4facfe, 0xffa726];
+            const labels = ['i', 'j', 'k'];
+            
+            // 显示原始基向量
+            originalVectors.forEach((vec, i) => {
+                const vector = createVector(vec, colors[i], `原始${labels[i]}`, 0.6);
+                scene.add(vector);
+                visualizationObjects.push(vector);
+            });
+            
+            // 如果有系数矩阵，显示变换后的向量
+            const {coefficients} = currentSystem;
+            if (coefficients.length >= 2 && coefficients[0].length >= 2) {
+                const transformedVectors = originalVectors.map(vec => {
+                    const result = [0, 0, 0];
+                    for (let i = 0; i < Math.min(3, coefficients.length); i++) {
+                        for (let j = 0; j < Math.min(3, coefficients[i].length); j++) {
+                            result[i] += coefficients[i][j] * vec[j];
+                        }
+                    }
+                    return result;
+                });
+                
+                transformedVectors.forEach((vec, i) => {
+                    const vector = createVector(vec, colors[i], `变换后${labels[i]}`);
+                    scene.add(vector);
+                    visualizationObjects.push(vector);
+                });
+            }
+        }
+        
+        // 创建默认可视化
+        function createDefaultVisualization() {
+            // 创建一些美观的几何体展示
+            const geometries = [
+                new THREE.TorusGeometry(3, 1, 8, 16),
+                new THREE.ConeGeometry(2, 4, 8),
+                new THREE.CylinderGeometry(1.5, 1.5, 4, 12)
+            ];
+            
+            const colors = [0x4facfe, 0xff6b6b, 0x4ecdc4];
+            
+            geometries.forEach((geo, i) => {
+                const material = new THREE.MeshPhongMaterial({ 
+                    color: colors[i],
+                    transparent: true,
+                    opacity: 0.8
+                });
+                const mesh = new THREE.Mesh(geo, material);
+                mesh.position.set((i - 1) * 5, 0, 0);
+                mesh.userData.isDemo = true;
+                scene.add(mesh);
+                visualizationObjects.push(mesh);
+            });
+            
+            createInfoText('选择可视化模式来查看方程组的几何表示');
+        }
+        
+        // 创建向量
+        function createVector(coords, color, label, opacity = 1.0) {
+            const group = new THREE.Group();
+            
+            // 向量主体
+            const direction = new THREE.Vector3(...coords);
+            const length = direction.length();
+            
+            if (length < 0.1) return group; // 跳过零向量
+            
+            direction.normalize();
+            
+            // 箭头主体
+            const arrowGeometry = new THREE.CylinderGeometry(0.1, 0.1, length * 0.8, 8);
+            const arrowMaterial = new THREE.MeshPhongMaterial({ 
+                color: color,
+                transparent: true,
+                opacity: opacity
+            });
+            const arrow = new THREE.Mesh(arrowGeometry, arrowMaterial);
+            
+            // 箭头头部
+            const headGeometry = new THREE.ConeGeometry(0.3, length * 0.2, 8);
+            const head = new THREE.Mesh(headGeometry, arrowMaterial);
+            head.position.y = length * 0.4 + length * 0.1;
+            
+            arrow.add(head);
+            arrow.position.y = length * 0.4;
+            
+            group.add(arrow);
+            
+            // 设置方向
+            group.lookAt(new THREE.Vector3(...coords));
+            group.rotateX(-Math.PI / 2);
+            
+            return group;
+        }
+        
+        // 创建信息文本
+        function createInfoText(text) {
+            // 创建一个简单的文本平面
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = 512;
+            canvas.height = 128;
+            
+            context.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = '#333';
+            context.font = '24px Arial';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText(text, canvas.width / 2, canvas.height / 2);
+            
+            const texture = new THREE.CanvasTexture(canvas);
+            const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true });
+            const geometry = new THREE.PlaneGeometry(8, 2);
+            const textMesh = new THREE.Mesh(geometry, material);
+            textMesh.position.set(0, 8, 0);
+            
+            scene.add(textMesh);
+            visualizationObjects.push(textMesh);
+        }
+        
+        // 绘制2D方程图形
+        function drawEquations() {
+            const canvas = document.getElementById('canvas');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.offsetWidth;
+            const height = canvas.offsetHeight;
+            
+            canvas.width = width;
+            canvas.height = height;
+            
+            const {rows, cols, coefficients, constants, solution} = currentSystem;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, width, height);
+            
+            // 检查是否为2x2系统
+            if (rows !== 2 || cols !== 2) {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.font = '18px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText('仅支持2×2方程组的2D可视化', width/2, height/2);
+                ctx.fillText('请在求解器中设置2个方程和2个变量', width/2, height/2 + 30);
+                return;
+            }
+            
+            // 绘制坐标系
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const scale = 20;
+            
+            // 网格
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 1;
+            for (let i = -20; i <= 20; i++) {
+                // 垂直线
+                ctx.beginPath();
+                ctx.moveTo(centerX + i * scale, 0);
+                ctx.lineTo(centerX + i * scale, height);
+                ctx.stroke();
+                
+                // 水平线
+                ctx.beginPath();
+                ctx.moveTo(0, centerY + i * scale);
+                ctx.lineTo(width, centerY + i * scale);
+                ctx.stroke();
+            }
+            
+            // 坐标轴
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+            ctx.lineWidth = 2;
+            
+            // X轴
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(width, centerY);
+            ctx.stroke();
+            
+            // Y轴
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, height);
+            ctx.stroke();
+            
+            // 轴标签
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            ctx.font = '14px Inter';
+            ctx.fillText('x', width - 20, centerY - 10);
+            ctx.fillText('y', centerX + 10, 20);
+            
+            // 绘制方程直线
+            const colors = ['#4facfe', '#ff6b6b'];
+            
+            for (let i = 0; i < rows; i++) {
+                const a = coefficients[i][0];
+                const b = coefficients[i][1];
+                const c = constants[i];
+                
+                ctx.strokeStyle = colors[i];
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                
+                if (Math.abs(b) > 1e-10) {
+                    // y = (c - ax) / b
+                    const x1 = -width / scale;
+                    const y1 = (c - a * x1) / b;
+                    const x2 = width / scale;
+                    const y2 = (c - a * x2) / b;
+                    
+                    ctx.moveTo(centerX + x1 * scale, centerY - y1 * scale);
+                    ctx.lineTo(centerX + x2 * scale, centerY - y2 * scale);
+                } else if (Math.abs(a) > 1e-10) {
+                    // x = c / a (垂直线)
+                    const x = c / a;
+                    ctx.moveTo(centerX + x * scale, 0);
+                    ctx.lineTo(centerX + x * scale, height);
+                }
+                
+                ctx.stroke();
+                
+                // 方程标签
+                ctx.fillStyle = colors[i];
+                ctx.font = '16px Inter';
+                let label = '';
+                if (a !== 0) label += `${a}x`;
+                if (b > 0) label += `+${b}y`;
+                else if (b < 0) label += `${b}y`;
+                label += `=${c}`;
+                ctx.fillText(label, 20, 30 + i * 30);
+            }
+            
+            // 绘制解点
+            if (solution && solution.length === 2) {
+                const x = solution[0];
+                const y = solution[1];
+                
+                // 解点
+                ctx.fillStyle = '#4ecdc4';
+                ctx.beginPath();
+                ctx.arc(centerX + x * scale, centerY - y * scale, 8, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // 解点标签
+                ctx.fillStyle = '#4ecdc4';
+                ctx.font = '16px Inter';
+                ctx.fillText(`解: (${x.toFixed(2)}, ${y.toFixed(2)})`, 
+                           centerX + x * scale + 15, 
+                           centerY - y * scale - 15);
+            }
+        }
+        
+        // 窗口大小调整
+        window.addEventListener('resize', () => {
+            if (renderer && camera) {
+                const container = document.getElementById('three-container');
+                if (container) {
+                    camera.aspect = container.clientWidth / container.clientHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(container.clientWidth, container.clientHeight);
+                }
+            }
+            
+            // 重绘2D图形
+            setTimeout(drawEquations, 100);
+        });
+    </script>
+</body>
+</html>
+            

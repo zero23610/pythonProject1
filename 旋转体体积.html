@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旋转体体积计算 - 微积分可视化教学</title>
+    <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary-color: #22d3ee;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --light-gray: #f1f5f9;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            box-shadow: var(--shadow-xl), 0 0 80px rgba(99, 102, 241, 0.15);
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+            backdrop-filter: blur(20px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 32px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header .subtitle {
+            font-size: 1.125rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+            padding: 32px;
+            min-height: 700px;
+        }
+
+        .geogebra-section {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            padding: 24px;
+            min-height: 700px;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .section-header h3 {
+            color: var(--dark);
+            font-size: 1.375rem;
+            font-weight: 600;
+        }
+
+        .section-badge {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .view-3d {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            height: 600px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+            position: relative;
+        }
+
+        .view-3d::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(99, 102, 241, 0.05) 50%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .control-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            padding: 24px;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+            transition: var(--transition);
+        }
+
+        .control-card:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-2px);
+        }
+
+        .control-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .control-card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, var(--primary-light), var(--primary-color));
+            color: white;
+        }
+
+        .control-card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .step-indicator {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 16px;
+            padding: 20px;
+            border-left: 4px solid var(--primary-color);
+            margin-bottom: 16px;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: 600;
+            margin-right: 10px;
+            font-size: 0.875rem;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 1.125rem;
+            margin-bottom: 8px;
+        }
+
+        .step-desc {
+            color: var(--gray);
+            font-size: 0.9375rem;
+            line-height: 1.6;
+            margin-left: 38px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .slider-label-text {
+            font-weight: 500;
+            color: var(--dark);
+            font-size: 0.9375rem;
+        }
+
+        .slider-value {
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--light-gray);
+            outline: none;
+            -webkit-appearance: none;
+            position: relative;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+            transition: var(--transition);
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.5);
+        }
+
+        .formula-display {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #fbbf24;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .formula-display::before {
+            content: '∫';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 120px;
+            color: rgba(251, 191, 36, 0.1);
+            font-family: 'Times New Roman', serif;
+        }
+
+        .formula-display h5 {
+            color: #92400e;
+            margin-bottom: 12px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .formula {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.25rem;
+            color: #78350f;
+            line-height: 1.6;
+            text-align: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-display {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .concept-explanation {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            padding: 32px;
+            margin-top: 24px;
+            grid-column: 1 / -1;
+            border: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .concept-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--light-gray);
+        }
+
+        .concept-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--secondary-color), #06b6d4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .concept-title {
+            color: var(--dark);
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .concept-content {
+            display: grid;
+            gap: 20px;
+        }
+
+        .concept-step {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: var(--light-gray);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .concept-step:hover {
+            background: #e2e8f0;
+            transform: translateX(4px);
+        }
+
+        .concept-step-number {
+            flex-shrink: 0;
+            width: 32px;
+            height: 32px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .concept-step-content {
+            flex: 1;
+        }
+
+        .concept-step-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .concept-step-desc {
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #fde68a 0%, #fbbf24 100%);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #78350f;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: var(--gray);
+            gap: 16px;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--light-gray);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            border-radius: 8px;
+            padding: 8px 12px;
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.875rem;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 1400px) {
+            .main-content {
+                grid-template-columns: 1fr 360px;
+            }
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .control-panel {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .concept-step {
+                flex-direction: column;
+            }
+            .main-content {
+                padding: 20px;
+            }
+        }
+
+        /* 添加平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 12px;
+            height: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light-gray);
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📐 旋转体体积计算</h1>
+            <div class="subtitle">
+                探索微积分中的旋转体问题：通过可视化理解曲线 y = √x 绕 x 轴旋转形成的立体图形，
+                学习如何使用定积分计算旋转体体积
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="geogebra-section">
+                <div class="section-header">
+                    <h3>三维可视化演示</h3>
+                    <span class="section-badge">互动模型</span>
+                </div>
+                <div class="view-3d" id="geogebra-3d">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <span>正在加载3D模型...</span>
+                    </div>
+                </div>
+                
+                <div class="concept-explanation">
+                    <div class="concept-header">
+                        <div class="concept-icon">💡</div>
+                        <h3 class="concept-title">核心概念与计算步骤</h3>
+                    </div>
+                    <div class="concept-content">
+                        <div class="concept-step">
+                            <div class="concept-step-number">1</div>
+                            <div class="concept-step-content">
+                                <div class="concept-step-title">确定旋转区域</div>
+                                <div class="concept-step-desc">
+                                    曲线方程：<span class="highlight">y = √x</span>，
+                                    积分区间：<span class="highlight">x ∈ [0, 1]</span>，
+                                    旋转轴：x轴
+                                </div>
+                            </div>
+                        </div>
+                        <div class="concept-step">
+                            <div class="concept-step-number">2</div>
+                            <div class="concept-step-content">
+                                <div class="concept-step-title">建立积分模型</div>
+                                <div class="concept-step-desc">
+                                    使用圆盘法：在位置 x 处，截面半径 <span class="highlight">R(x) = √x</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="concept-step">
+                            <div class="concept-step-number">3</div>
+                            <div class="concept-step-content">
+                                <div class="concept-step-title">构建积分公式</div>
+                                <div class="concept-step-desc">
+                                    体积公式：<span class="highlight">V = π ∫₀¹ [R²(x)] dx = π ∫₀¹ x dx</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="concept-step">
+                            <div class="concept-step-number">4</div>
+                            <div class="concept-step-content">
+                                <div class="concept-step-title">计算定积分</div>
+                                <div class="concept-step-desc">
+                                    求解：<span class="highlight">V = π [x²/2]₀¹ = π/2 ≈ 1.571</span> 立方单位
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="control-card">
+                    <div class="step-indicator">
+                        <div class="step-title">
+                            <span class="step-number" id="step-number">1</span>
+                            <span id="step-title">绘制原始曲线</span>
+                        </div>
+                        <div class="step-desc" id="step-description">
+                            显示曲线 y = √x 及其边界区域
+                        </div>
+                    </div>
+                    
+                    <div class="control-card-header">
+                        <div class="control-card-icon">🎮</div>
+                        <div class="control-card-title">演示控制</div>
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="prevStep">
+                            ⬅️ 上一步
+                        </button>
+                        <button class="btn btn-primary" id="nextStep">
+                            下一步 ➡️
+                        </button>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" id="resetDemo">
+                            🔄 重新开始
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-card-header">
+                        <div class="control-card-icon">🔄</div>
+                        <div class="control-card-title">旋转控制</div>
+                    </div>
+                    
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span class="slider-label-text">旋转角度</span>
+                            <span class="slider-value" id="rotationAngleValue">0°</span>
+                        </div>
+                        <input type="range" class="slider" id="rotationSlider" 
+                               min="0" max="360" value="0" step="5">
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn btn-success tooltip" id="playAnimation">
+                            ▶️ 播放
+                            <span class="tooltiptext">自动旋转动画</span>
+                        </button>
+                        <button class="btn btn-secondary" id="pauseAnimation">
+                            ⏸️ 暂停
+                        </button>
+                        <button class="btn btn-secondary" id="resetRotation">
+                            ↺ 重置
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="formula-display">
+                        <h5>计算公式</h5>
+                        <div class="formula" id="currentFormula">
+                            准备建立坐标系...
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="result-display">
+                        <div class="result-label">最终体积</div>
+                        <div class="result-value" id="volumeResult">V = π/2</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let ggbApp3D;
+        let currentStep = 0;
+        let upperBound = 1;
+        let rotationAngle = 0;
+        let animationId = null;
+        let isAnimating = false;
+        
+        const steps = [
+            {
+                title: "绘制原始曲线",
+                description: "显示曲线 y = √x 及其边界区域",
+                formula: "y = √x, x ∈ [0, 1]"
+            },
+            {
+                title: "标识旋转轴",
+                description: "曲线将绕 x 轴旋转形成立体",
+                formula: "旋转轴：x 轴 (y = 0)"
+            },
+            {
+                title: "开始旋转演示",
+                description: "拖动滑块或点击播放观察旋转过程",
+                formula: "使用圆盘法分析截面"
+            },
+            {
+                title: "分析横截面",
+                description: "每个位置 x 处的截面是半径为 √x 的圆",
+                formula: "截面积 A(x) = π(√x)² = πx"
+            },
+            {
+                title: "建立积分式",
+                description: "对所有横截面积分得到体积",
+                formula: "V = ∫₀¹ πx dx"
+            },
+            {
+                title: "计算最终结果",
+                description: "完成定积分计算",
+                formula: "V = π[x²/2]₀¹ = π/2 ≈ 1.571"
+            }
+        ];
+
+        // 初始化3D GeoGebra
+        function init3D() {
+            const parameters3D = {
+                "appName": "3d",
+                "width": 800,
+                "height": 600,
+                "showToolBar": false,
+                "showAlgebraInput": false,
+                "showMenuBar": false,
+                "allowStyleBar": false,
+                "enableRightClick": true,
+                "showResetIcon": false,
+                "appletOnLoad": function(api) {
+                    ggbApp3D = api;
+                    console.log("GeoGebra 3D已加载");
+                    setTimeout(() => {
+                        setup3DView();
+                        console.log("3D视图设置完成");
+                    }, 500);
+                },
+                "language": "zh-CN"
+            };
+            
+            const applet3D = new GGBApplet(parameters3D, true);
+            applet3D.inject('geogebra-3d');
+        }
+
+        // 设置3D视图
+        function setup3DView() {
+            try {
+                // 设置坐标轴和视图
+                ggbApp3D.evalCommand('ShowAxes(true)');
+                ggbApp3D.evalCommand('ShowGrid(false)');
+                ggbApp3D.evalCommand('SetActiveView(2)');
+                ggbApp3D.evalCommand('ZoomIn(0.8)');
+                
+                // 创建原始曲线和边界
+                createOriginalCurve();
+                
+                // 创建旋转轴
+                createRotationAxis();
+                
+                // 更新显示
+                updateRotationDisplay();
+                updateStep3D();
+                
+            } catch (error) {
+                console.error("3D视图设置错误:", error);
+            }
+        }
+
+        // 创建原始曲线和边界
+        function createOriginalCurve() {
+            try {
+                console.log("开始创建原始曲线...");
+                const maxY = Math.sqrt(upperBound);
+                
+                // 创建原始2D曲线 y = √x
+                ggbApp3D.evalCommand(`curve2D = Curve(t, sqrt(t), 0, t, 0, ${upperBound})`);
+                console.log("原始曲线已创建");
+                
+                // 创建边界线
+                ggbApp3D.evalCommand(`line1 = Segment((0, 0, 0), (${upperBound}, 0, 0))`);
+                ggbApp3D.evalCommand(`line2 = Segment((${upperBound}, 0, 0), (${upperBound}, ${maxY}, 0))`);
+                console.log("边界线已创建");
+                
+                // 设置颜色和样式
+                ggbApp3D.setColor('curve2D', 99, 102, 241); // 主题紫色
+                ggbApp3D.setLineThickness('curve2D', 6);
+                
+                ggbApp3D.setColor('line1', 34, 211, 238); // 青色
+                ggbApp3D.setColor('line2', 34, 211, 238);
+                ggbApp3D.setLineThickness('line1', 3);
+                ggbApp3D.setLineThickness('line2', 3);
+                
+                // 设置虚线样式
+                ggbApp3D.evalCommand('SetLineStyle(line1, 1)');
+                ggbApp3D.evalCommand('SetLineStyle(line2, 1)');
+                
+                console.log("原始曲线创建完成");
+                
+            } catch (error) {
+                console.error("创建原始曲线错误:", error);
+            }
+        }
+
+        // 创建旋转轴
+        function createRotationAxis() {
+            try {
+                // x轴旋转轴
+                ggbApp3D.evalCommand(`rotationAxis = Segment((-0.2, 0, 0), (${upperBound + 0.2}, 0, 0))`);
+                ggbApp3D.setColor('rotationAxis', 16, 185, 129); // 绿色
+                ggbApp3D.setLineThickness('rotationAxis', 4);
+                
+                // 添加箭头标记旋转轴方向
+                ggbApp3D.evalCommand(`axisArrow = Vector((${upperBound + 0.15}, 0, 0), (0.1, 0, 0))`);
+                ggbApp3D.setColor('axisArrow', 16, 185, 129);
+                ggbApp3D.setLineThickness('axisArrow', 3);
+                
+            } catch (error) {
+                console.error("创建旋转轴错误:", error);
+            }
+        }
+
+        // 更新旋转显示
+        function updateRotationDisplay() {
+            if (!ggbApp3D) return;
+            
+            try {
+                console.log(`更新旋转显示，角度: ${rotationAngle}`);
+                
+                // 清除之前的旋转曲线和面
+                for (let i = 0; i <= 36; i++) {
+                    try {
+                        ggbApp3D.deleteObject(`rotatedCurve${i}`);
+                    } catch (e) {}
+                }
+                try {
+                    ggbApp3D.deleteObject('partialRotationSurface');
+                } catch (e) {}
+                
+                // 根据旋转角度创建旋转曲线和面
+                if (rotationAngle > 0) {
+                    const steps = Math.min(Math.floor(rotationAngle / 20), 18);
+                    
+                    for (let i = 0; i <= steps; i++) {
+                        const angle = (i * 20 * Math.PI) / 180;
+                        
+                        // 创建每个角度的曲线 (绕x轴旋转)
+                        ggbApp3D.evalCommand(`rotatedCurve${i} = Curve(t, sqrt(t) * cos(${angle}), sqrt(t) * sin(${angle}), t, 0, ${upperBound})`);
+                        
+                        // 渐变颜色
+                        const colorIntensity = 255 - i * 10;
+                        const redValue = Math.max(99, 60);
+                        const greenValue = Math.max(102 + i * 5, 102);
+                        const blueValue = Math.max(241 - i * 5, 180);
+                        
+                        ggbApp3D.setColor(`rotatedCurve${i}`, redValue, greenValue, blueValue);
+                        ggbApp3D.setLineThickness(`rotatedCurve${i}`, i === steps ? 3 : 2);
+                        
+                        // 设置透明度
+                        const opacity = i === steps ? 0.9 : Math.max(0.3 - i * 0.02, 0.1);
+                        ggbApp3D.evalCommand(`SetFilling(rotatedCurve${i}, ${opacity})`);
+                    }
+                    
+                    // 在旋转过程中就显示部分旋转面
+                    if (rotationAngle > 30) {
+                        const angleRad = (rotationAngle * Math.PI) / 180;
+                        ggbApp3D.evalCommand(`partialRotationSurface = Surface(u, sqrt(u) * cos(v), sqrt(u) * sin(v), u, 0, ${upperBound}, v, 0, ${angleRad})`);
+                        
+                        ggbApp3D.setColor('partialRotationSurface', 99, 102, 241);
+                        ggbApp3D.evalCommand('SetFilling(partialRotationSurface, 0.65)');
+                    }
+                    
+                    // 如果旋转了完整的360度，创建完整的旋转面
+                    if (rotationAngle >= 360) {
+                        createRotationSurface();
+                    }
+                }
+                
+                console.log("旋转显示更新完成");
+                
+            } catch (error) {
+                console.error("更新旋转显示错误:", error);
+            }
+        }
+
+        // 创建完整旋转面
+        function createRotationSurface() {
+            try {
+                console.log("创建完整旋转面...");
+                
+                // 删除之前的表面和部分旋转面
+                try {
+                    ggbApp3D.deleteObject('rotationSurface');
+                    ggbApp3D.deleteObject('partialRotationSurface');
+                } catch (e) {}
+                
+                // 旋转面边界 (y = √x 绕x轴旋转)
+                ggbApp3D.evalCommand(`rotationSurface = Surface(u, sqrt(u) * cos(v), sqrt(u) * sin(v), u, 0, ${upperBound}, v, 0, 2*pi)`);
+                
+                ggbApp3D.setColor('rotationSurface', 99, 102, 241);
+                ggbApp3D.evalCommand('SetFilling(rotationSurface, 0.75)');
+                
+                console.log("完整旋转面创建完成");
+                
+            } catch (error) {
+                console.error("创建旋转面错误:", error);
+            }
+        }
+
+        // 更新步骤显示
+        function updateStepDisplay() {
+            document.getElementById('step-number').textContent = currentStep + 1;
+            document.getElementById('step-title').textContent = steps[currentStep].title;
+            document.getElementById('step-description').textContent = steps[currentStep].description;
+            document.getElementById('currentFormula').textContent = steps[currentStep].formula;
+            
+            document.getElementById('prevStep').disabled = currentStep === 0;
+            document.getElementById('nextStep').disabled = currentStep === steps.length - 1;
+            
+            updateStep3D();
+        }
+
+        // 更新3D视图
+        function updateStep3D() {
+            if (!ggbApp3D) return;
+            
+            try {
+                switch(currentStep) {
+                    case 0: // 显示原始曲线
+                        ggbApp3D.setVisible('curve2D', true);
+                        ggbApp3D.setVisible('line1', true);
+                        ggbApp3D.setVisible('line2', true);
+                        ggbApp3D.setVisible('rotationAxis', false);
+                        break;
+                    case 1: // 显示旋转轴
+                        ggbApp3D.setVisible('rotationAxis', true);
+                        try {
+                            ggbApp3D.setVisible('axisArrow', true);
+                        } catch (e) {}
+                        break;
+                    case 2: // 开始旋转演示
+                        // 启用旋转控制
+                        document.getElementById('rotationSlider').disabled = false;
+                        document.getElementById('playAnimation').disabled = false;
+                        break;
+                    default:
+                        // 步骤3以上保持所有可见
+                        break;
+                }
+            } catch (error) {
+                console.error("更新3D视图错误:", error);
+            }
+        }
+
+        // 旋转动画控制
+        function updateRotationAngle(angle) {
+            rotationAngle = angle;
+            document.getElementById('rotationAngleValue').textContent = angle + '°';
+            updateRotationDisplay();
+        }
+
+        // 播放旋转动画
+        function playRotationAnimation() {
+            if (isAnimating) return;
+            
+            isAnimating = true;
+            document.getElementById('playAnimation').disabled = true;
+            document.getElementById('pauseAnimation').disabled = false;
+            
+            function animate() {
+                if (!isAnimating) return;
+                
+                rotationAngle += 2;
+                if (rotationAngle > 360) {
+                    rotationAngle = 360;
+                    isAnimating = false;
+                    document.getElementById('playAnimation').disabled = false;
+                    document.getElementById('pauseAnimation').disabled = true;
+                }
+                
+                document.getElementById('rotationSlider').value = rotationAngle;
+                updateRotationAngle(rotationAngle);
+                
+                if (isAnimating) {
+                    animationId = requestAnimationFrame(animate);
+                }
+            }
+            
+            animate();
+        }
+
+        // 暂停动画
+        function pauseAnimation() {
+            isAnimating = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+            document.getElementById('playAnimation').disabled = false;
+            document.getElementById('pauseAnimation').disabled = true;
+        }
+
+        // 重置旋转
+        function resetRotation() {
+            pauseAnimation();
+            rotationAngle = 0;
+            document.getElementById('rotationSlider').value = 0;
+            updateRotationAngle(0);
+        }
+
+        // 更新体积结果
+        function updateVolumeResult() {
+            const volume = Math.PI * (upperBound * upperBound / 2);
+            document.getElementById('volumeResult').textContent = `V = π/2 ≈ ${volume.toFixed(3)}`;
+        }
+
+        // 页面加载完成后初始化
+        window.onload = function() {
+            init3D();
+            
+            // 基本控制事件监听器
+            document.getElementById('prevStep').addEventListener('click', function() {
+                if (currentStep > 0) {
+                    currentStep--;
+                    updateStepDisplay();
+                }
+            });
+
+            document.getElementById('nextStep').addEventListener('click', function() {
+                if (currentStep < steps.length - 1) {
+                    currentStep++;
+                    updateStepDisplay();
+                }
+            });
+
+            document.getElementById('resetDemo').addEventListener('click', function() {
+                currentStep = 0;
+                upperBound = 1;
+                rotationAngle = 0;
+                
+                // 重置滑动条
+                document.getElementById('rotationSlider').value = 0;
+                document.getElementById('rotationAngleValue').textContent = '0°';
+                
+                // 停止动画
+                pauseAnimation();
+                
+                if (ggbApp3D) {
+                    ggbApp3D.reset();
+                    setTimeout(setup3DView, 500);
+                }
+                
+                // 重置到默认3D视角
+                setTimeout(() => {
+                    if (ggbApp3D) {
+                        ggbApp3D.evalCommand('SetActiveView(2)');
+                        ggbApp3D.evalCommand('ZoomIn(0.8)');
+                    }
+                }, 1000);
+                
+                updateStepDisplay();
+                updateVolumeResult();
+            });
+
+            // 旋转控制事件监听器
+            document.getElementById('rotationSlider').addEventListener('input', function() {
+                updateRotationAngle(parseInt(this.value));
+            });
+
+            document.getElementById('playAnimation').addEventListener('click', function() {
+                playRotationAnimation();
+            });
+
+            document.getElementById('pauseAnimation').addEventListener('click', function() {
+                pauseAnimation();
+            });
+
+            document.getElementById('resetRotation').addEventListener('click', function() {
+                resetRotation();
+            });
+
+            // 初始化显示
+            updateStepDisplay();
+            updateVolumeResult();
+            
+            // 初始化时禁用旋转控制
+            document.getElementById('rotationSlider').disabled = true;
+            document.getElementById('playAnimation').disabled = true;
+            document.getElementById('pauseAnimation').disabled = true;
+        };
+    </script>
+</body>
+</html>

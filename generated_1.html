@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoGebra 交互式绘图</title>
+    <!-- 引入Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .geogebra-container {
+            flex: 1;
+            padding: 20px;
+            border-right: 1px solid #eaeaea;
+        }
+        
+        #ggbApplet {
+            width: 800px;
+            height: 600px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .control-panel {
+            width: 350px;
+            padding: 20px;
+            background-color: #f9fafb;
+            overflow-y: auto;
+            max-height: 640px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+        
+        h2 {
+            margin: 20px 0 15px;
+            color: #3498db;
+            font-weight: 500;
+            border-bottom: 2px solid #eaeaea;
+            padding-bottom: 8px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            text-align: left;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn i {
+            margin-right: 10px;
+        }
+        
+        .slider-container {
+            margin: 15px 0;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #ddd;
+            outline: none;
+            border-radius: 4px;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #3498db;
+            cursor: pointer;
+        }
+        
+        details {
+            margin-bottom: 15px;
+            border: 1px solid #eaeaea;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        summary {
+            padding: 12px 15px;
+            background-color: #f1f2f6;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        summary::-webkit-details-marker {
+            display: none;
+        }
+        
+        summary:after {
+            content: '\f078';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            float: right;
+            transition: transform 0.3s;
+        }
+        
+        details[open] summary:after {
+            transform: rotate(180deg);
+        }
+        
+        .details-content {
+            padding: 15px;
+            background-color: white;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>GeoGebra 交互式绘图界面</h1>
+    
+    <div class="container">
+        <div class="geogebra-container">
+            <div id="ggbApplet"></div>
+        </div>
+        
+        <div class="control-panel">
+            <div class="section">
+                <h2>控制面板</h2>
+                
+                <details>
+                    <summary>点控制</summary>
+                    <div class="details-content">
+                        <button class="btn" onclick="togglePoint('A')">
+                            <i class="fas fa-dot-circle"></i>切换A点显示
+                        </button>
+                        <button class="btn" onclick="togglePoint('P')">
+                            <i class="fas fa-dot-circle"></i>切换P点显示
+                        </button>
+                        <button class="btn" onclick="togglePoint('M')">
+                            <i class="fas fa-dot-circle"></i>切换M点显示
+                        </button>
+                        <button class="btn" onclick="togglePoint('N')">
+                            <i class="fas fa-dot-circle"></i>切换N点显示
+                        </button>
+                    </div>
+                </details>
+                
+                <details>
+                    <summary>直线控制</summary>
+                    <div class="details-content">
+                        <button class="btn" onclick="toggleLine('l1')">
+                            <i class="fas fa-minus"></i>切换直线l₁显示
+                        </button>
+                        <button class="btn" onclick="toggleLine('l2')">
+                            <i class="fas fa-minus"></i>切换直线l₂显示
+                        </button>
+                    </div>
+                </details>
+                
+                <details>
+                    <summary>线段控制</summary>
+                    <div class="details-content">
+                        <button class="btn" onclick="toggleSegment('segmentAM')">
+                            <i class="fas fa-grip-lines"></i>切换线段AM显示
+                        </button>
+                        <button class="btn" onclick="toggleSegment('segmentMP')">
+                            <i class="fas fa-grip-lines"></i>切换线段MP显示
+                        </button>
+                        <button class="btn" onclick="toggleSegment('segmentPN')">
+                            <i class="fas fa-grip-lines"></i>切换线段PN显示
+                        </button>
+                    </div>
+                </details>
+                
+                <details open>
+                    <summary>参数控制</summary>
+                    <div class="details-content">
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>斜率 k₁: <span id="k1-value">1</span></span>
+                            </div>
+                            <input type="range" id="k1-slider" class="slider" min="-3" max="3" step="0.1" value="1" oninput="updateK1(this.value)">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>斜率 k₂: <span id="k2-value">0.5</span></span>
+                            </div>
+                            <input type="range" id="k2-slider" class="slider" min="-3" max="3" step="0.1" value="0.5" oninput="updateK2(this.value)">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>P点x坐标: <span id="px-value">3</span></span>
+                            </div>
+                            <input type="range" id="px-slider" class="slider" min="-5" max="5" step="0.1" value="3" oninput="updatePx(this.value)">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>M点x坐标: <span id="mx-value">1</span></span>
+                            </div>
+                            <input type="range" id="mx-slider" class="slider" min="-5" max="5" step="0.1" value="1" oninput="updateMx(this.value)">
+                        </div>
+                        
+                        <div class="slider-container">
+                            <div class="slider-label">
+                                <span>N点x坐标: <span id="nx-value">4</span></span>
+                            </div>
+                            <input type="range" id="nx-slider" class="slider" min="-5" max="5" step="0.1" value="4" oninput="updateNx(this.value)">
+                        </div>
+                    </div>
+                </details>
+                
+                <button class="btn" onclick="resetGraph()" style="background-color: #e74c3c;">
+                    <i class="fas fa-sync-alt"></i>重置图表
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>GeoGebra 交互式绘图界面 &copy; 2023</p>
+    </div>
+
+    <!-- 引入GeoGebra API -->
+    <script src="https://cdn.geogebra.org/apps/deployggb.js"></script>
+    
+    <script>
+        // GeoGebra初始化参数
+        const parameters = {
+            "id": "ggbApplet",
+            "appName": "classic",
+            "width": 800,
+            "height": 600,
+            "showMenuBar": true,
+            "showAlgebraInput": true,
+            "showToolBar": true,
+            "showToolBarHelp": true,
+            "showResetIcon": true,
+            "enableLabelDrags": true,
+            "enableShiftDragZoom": true,
+            "enableRightClick": true,
+            "errorDialogsActive": false,
+            "useBrowserForJS": false,
+            "allowStyleBar": false,
+            "preventFocus": false,
+            "showZoomButtons": true,
+            "capturingThreshold": 3,
+            "showFullscreenButton": true,
+            "scale": 1,
+            "disableAutoScale": false,
+            "allowUpscale": false,
+            "clickToLoad": false,
+            "buttonRounding": 0.7,
+            "buttonShadows": false,
+            "language": "zh-CN",
+            "appletOnLoad": function(api) {
+                window.ggbApp = api;
+                initializeGraph();
+            }
+        };
+        
+        // 初始化GeoGebra应用
+        window.onload = function() {
+            const applet = new GGBApplet(parameters, true);
+            applet.inject('ggbApplet');
+        };
+        
+        // 初始化图形
+        function initializeGraph() {
+            // 等待GeoGebra加载完成
+            const checkGGB = setInterval(function() {
+                if (typeof window.ggbApp !== 'undefined') {
+                    clearInterval(checkGGB);
+                    
+                    // 定义参数
+                    ggbApp.evalCommand('k1 = 1');
+                    ggbApp.evalCommand('k2 = 0.5');
+                    ggbApp.evalCommand('p_x = 3');
+                    ggbApp.evalCommand('m_x = 1');
+                    ggbApp.evalCommand('n_x = 4');
+                    
+                    // 创建点
+                    ggbApp.evalCommand('A = (2, 2*sqrt(3))');
+                    ggbApp.evalCommand('P = (p_x, k1 * p_x)');
+                    ggbApp.evalCommand('M = (m_x, k2 * m_x)');
+                    ggbApp.evalCommand('N = (n_x, k2 * n_x)');
+                    
+                    // 创建直线
+                    ggbApp.evalCommand('l1: y = k1 * x');
+                    ggbApp.evalCommand('l2: y = k2 * x');
+                    ggbApp.evalCommand('xAxis: y = 0');
+                    
+                    // 创建线段
+                    ggbApp.evalCommand('segmentAM = Segment(A, M)');
+                    ggbApp.evalCommand('segmentMP = Segment(M, P)');
+                    ggbApp.evalCommand('segmentPN = Segment(P, N)');
+                    
+                    // 创建函数
+                    ggbApp.evalCommand('f_l1(x) = k1 * x');
+                    ggbApp.evalCommand('f_l2(x) = k2 * x');
+                    
+                    // 初始隐藏部分元素
+                    setTimeout(function() {
+                        ggbApp.setVisible('segmentAM', false);
+                        ggbApp.setVisible('segmentMP', false);
+                        ggbApp.setVisible('segmentPN', false);
+                        ggbApp.setVisible('l2', false);
+                    }, 1000);
+                }
+            }, 100);
+        }
+        
+        // 切换点的显示/隐藏
+        function togglePoint(pointName) {
+            const isVisible = ggbApp.getVisible(pointName);
+            ggbApp.setVisible(pointName, !isVisible);
+        }
+        
+        // 切换直线的显示/隐藏
+        function toggleLine(lineName) {
+            const isVisible = ggbApp.getVisible(lineName);
+            ggbApp.setVisible(lineName, !isVisible);
+        }
+        
+        // 切换线段的显示/隐藏
+        function toggleSegment(segmentName) {
+            const isVisible = ggbApp.getVisible(segmentName);
+            ggbApp.setVisible(segmentName, !isVisible);
+        }
+        
+        // 更新斜率k1
+        function updateK1(value) {
+            document.getElementById('k1-value').textContent = value;
+            ggbApp.evalCommand('k1 = ' + value);
+            updatePoint('P');
+            updatePoint('M');
+            updatePoint('N');
+        }
+        
+        // 更新斜率k2
+        function updateK2(value) {
+            document.getElementById('k2-value').textContent = value;
+            ggbApp.evalCommand('k2 = ' + value);
+            updatePoint('M');
+            updatePoint('N');
+        }
+        
+        // 更新P点x坐标
+        function updatePx(value) {
+            document.getElementById('px-value').textContent = value;
+            ggbApp.evalCommand('p_x = ' + value);
+            updatePoint('P');
+        }
+        
+        // 更新M点x坐标
+        function updateMx(value) {
+            document.getElementById('mx-value').textContent = value;
+            ggbApp.evalCommand('m_x = ' + value);
+            updatePoint('M');
+        }
+        
+        // 更新N点x坐标
+        function updateNx(value) {
+            document.getElementById('nx-value').textContent = value;
+            ggbApp.evalCommand('n_x = ' + value);
+            updatePoint('N');
+        }
+        
+        // 更新点的位置
+        function updatePoint(pointName) {
+            if (pointName === 'P') {
+                ggbApp.evalCommand('P = (p_x, k1 * p_x)');
+            } else if (pointName === 'M') {
+                ggbApp.evalCommand('M = (m_x, k2 * m_x)');
+            } else if (pointName === 'N') {
+                ggbApp.evalCommand('N = (n_x, k2 * n_x)');
+            }
+        }
+        
+        // 重置图表
+        function resetGraph() {
+            ggbApp.reset();
+            initializeGraph();
+            
+            // 重置滑块值
+            document.getElementById('k1-slider').value = 1;
+            document.getElementById('k2-slider').value = 0.5;
+            document.getElementById('px-slider').value = 3;
+            document.getElementById('mx-slider').value = 1;
+            document.getElementById('nx-slider').value = 4;
+            
+            document.getElementById('k1-value').textContent = 1;
+            document.getElementById('k2-value').textContent = 0.5;
+            document.getElementById('px-value').textContent = 3;
+            document.getElementById('mx-value').textContent = 1;
+            document.getElementById('nx-value').textContent = 4;
+        }
+    </script>
+</body>
+</html>

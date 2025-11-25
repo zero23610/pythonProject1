@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二重积分几何意义 - 交互式教学演示</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 20px;
+            padding: 25px;
+            min-height: 700px;
+        }
+
+        .visualization-section {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            position: relative;
+        }
+
+        .visualization-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .view-3d {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            height: 600px;
+            width: 100%;
+            background: linear-gradient(45deg, #f0f8ff, #e6f3ff);
+            position: relative;
+        }
+
+        #threejs-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #666;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .control-panel {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .control-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #fafbfc;
+            border-radius: 12px;
+            border: 1px solid #e8eaed;
+            transition: all 0.3s ease;
+        }
+
+        .control-section:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            background: #f8f9fa;
+        }
+
+        .control-section h4 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-indicator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+        }
+
+        .step-indicator .current-step {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .step-indicator .step-desc {
+            opacity: 0.9;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .step-progress {
+            background: rgba(255, 255, 255, 0.2);
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .step-progress-fill {
+            background: white;
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .step-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled::before {
+            display: none;
+        }
+
+        .function-selector {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .function-btn {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            color: #555;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .function-btn:hover {
+            border-color: #4facfe;
+            background: #f8fbff;
+        }
+
+        .function-btn.active {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-color: #4facfe;
+            box-shadow: 0 2px 8px rgba(79, 172, 254, 0.3);
+        }
+
+        .function-preview {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-left: 8px;
+        }
+
+        .slider-container {
+            margin: 12px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e8eaed;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .slider-value {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+            position: relative;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .formula-display {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 15px;
+            border: 2px solid #e9ecef;
+            position: relative;
+        }
+
+        .formula-display::before {
+            content: '📐';
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            font-size: 1.2rem;
+        }
+
+        .formula-display h5 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .formula {
+            font-family: 'Times New Roman', serif;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            line-height: 1.6;
+            text-align: center;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #4facfe;
+            font-weight: 500;
+        }
+
+        .result-display {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .result-display::before {
+            content: '✨';
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.2rem;
+        }
+
+        .result-title {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .grid-display {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d1ecf1 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #bee5eb;
+        }
+
+        .grid-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .grid-info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .grid-label {
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .grid-value {
+            background: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 0.85rem;
+        }
+
+        .visualization-help {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            border: 1px solid #ffeaa7;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        .visualization-help h5 {
+            color: #856404;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .help-list {
+            color: #856404;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .help-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding: 6px;
+            border-radius: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .help-item:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .help-item::before {
+            content: '•';
+            color: #856404;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        .concept-explanation {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin-top: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .animation-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, #a8edea 0%, #fed6e3 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        @media (max-width: 1400px) {
+            .main-content {
+                grid-template-columns: 1fr 380px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-panel {
+                position: static;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .btn {
+                padding: 10px 12px;
+                font-size: 12px;
+            }
+            
+            .step-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 二重积分的几何意义 - 交互式教学演示</h1>
+            <p>理解二重积分的几何意义：曲面 z = f(x,y) 在区域 D 上的体积</p>
+        </div>
+
+        <div class="main-content">
+            <div class="visualization-section">
+                <h3>🌟 3D 可视化</h3>
+                <div class="view-3d">
+                    <div id="threejs-container"></div>
+                    <div class="loading" id="loading">正在加载 3D 视图...</div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="step-indicator">
+                    <div class="current-step" id="step-title">步骤 1: 选择函数和积分区域</div>
+                    <div class="step-desc" id="step-description">显示函数曲面和积分区域</div>
+                    <div class="step-progress">
+                        <div class="step-progress-fill" id="step-progress" style="width: 16.67%"></div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h4>🎮 演示控制</h4>
+                    <div class="step-controls">
+                        <button class="btn btn-primary" id="prevStep" data-tooltip="返回上一演示步骤">⬅️ 上一步</button>
+                        <button class="btn btn-primary" id="nextStep" data-tooltip="进入下一演示步骤">下一步 ➡️</button>
+                    </div>
+                    <div class="animation-controls">
+                        <button class="btn btn-secondary" id="resetDemo" data-tooltip="重置所有参数到初始状态">🔄 重置</button>
+                        <button class="btn btn-secondary" id="animateBtn" data-tooltip="自动播放演示动画">▶️ 动画</button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h4>📈 函数选择</h4>
+                    <div class="function-selector">
+                        <button class="function-btn active tooltip" data-func="1" data-tooltip="抛物面，适合理解基本积分概念">
+                            z = 4-x²-y²
+                            <span class="function-preview">抛物面</span>
+                        </button>
+                        <button class="function-btn tooltip" data-func="2" data-tooltip="双曲抛物面，演示负值区域">
+                            z = xy
+                            <span class="function-preview">马鞍面</span>
+                        </button>
+                        <button class="function-btn tooltip" data-func="3" data-tooltip="周期函数，演示复杂曲面">
+                            z = sin(x)cos(y)
+                            <span class="function-preview">波浪面</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h4>🔧 参数调节</h4>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>网格密度</span>
+                            <span class="slider-value" id="gridValue">10</span>
+                        </div>
+                        <input type="range" class="slider tooltip" id="gridSlider" min="5" max="20" value="10" step="1" data-tooltip="调整积分区域的网格细分程度">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>积分区域大小</span>
+                            <span class="slider-value" id="regionValue">2.0</span>
+                        </div>
+                        <input type="range" class="slider tooltip" id="regionSlider" min="0.5" max="3" value="2" step="0.1" data-tooltip="调整积分区域的边界范围">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>透明度</span>
+                            <span class="slider-value" id="opacityValue">0.7</span>
+                        </div>
+                        <input type="range" class="slider tooltip" id="opacitySlider" min="0.1" max="1" value="0.7" step="0.1" data-tooltip="调整曲面的透明度以便观察">
+                    </div>
+                </div>
+
+                <div class="grid-display">
+                    <div class="grid-info-row">
+                        <span class="grid-label">网格划分:</span>
+                        <span class="grid-value" id="gridInfo">10×10 = 100 小区域</span>
+                    </div>
+                    <div class="grid-info-row">
+                        <span class="grid-label">每个小区域面积:</span>
+                        <span class="grid-value" id="areaInfo">0.16</span>
+                    </div>
+                    <div class="grid-info-row">
+                        <span class="grid-label">积分区域总面积:</span>
+                        <span class="grid-value" id="totalAreaInfo">16.00</span>
+                    </div>
+                </div>
+
+                <div class="formula-display">
+                    <h5>💡 当前公式</h5>
+                    <div class="formula" id="currentFormula">
+                        ∬_D f(x,y) dA = lim_{n→∞} ∑∑ f(xᵢ,yⱼ) ΔA
+                    </div>
+                </div>
+
+                <div class="result-display">
+                    <div class="result-title">积分值 (近似)</div>
+                    <div class="result-value" id="integralResult">V ≈ 33.51</div>
+                </div>
+
+                <div class="visualization-help">
+                    <h5>💡 可视化说明</h5>
+                    <div class="help-list">
+                        <div class="help-item">蓝色曲面: z = f(x,y) 函数图像</div>
+                        <div class="help-item">红色网格: xy平面上的积分区域划分</div>
+                        <div class="help-item">绿色柱体: 每个小区域上的近似体积</div>
+                        <div class="help-item">使用鼠标拖拽可旋转3D视图</div>
+                        <div class="help-item">滚轮缩放，右键平移视角</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="concept-explanation">
+            <h3>🎯 二重积分几何意义详解</h3>
+            <p><strong>核心概念：</strong>二重积分 ∬_D f(x,y) dA 表示曲面 z = f(x,y) 在区域 D 上方的体积（当 f(x,y) ≥ 0 时）</p>
+            <br>
+            <p><strong>1. 几何解释：</strong></p>
+            <p>• <span class="highlight">积分区域 D</span>：xy平面上的有界闭区域，定义积分的范围</p>
+            <p>• <span class="highlight">被积函数 f(x,y)</span>：描述曲面的高度，每点 (x,y) 对应的z值</p>
+            <p>• <span class="highlight">面积元素 dA</span>：积分区域的无穷小面积元素，在直角坐标系中 dA = dx dy</p>
+            <br>
+            <p><strong>2. 黎曼和逼近：</strong></p>
+            <p>• <span class="highlight">区域划分</span>：将区域 D 划分成 n×m 个小矩形</p>
+            <p>• <span class="highlight">高度采样</span>：在每个小矩形内选取一点 (xᵢ,yⱼ)，计算 f(xᵢ,yⱼ)</p>
+            <p>• <span class="highlight">体积逼近</span>：∑∑ f(xᵢ,yⱼ) ΔA，其中 ΔA 是小矩形的面积</p>
+            <br>
+            <p><strong>3. 极限过程：</strong>当划分越来越细（ΔA → 0）时，黎曼和的极限就是二重积分的精确值</p>
+            <br>
+            <p><strong>应用意义：</strong>二重积分可用于计算体积、质量、重心、转动惯量等物理量，是多元微积分的核心工具</p>
+        </div>
+    </div>
+
+    <script>
+        // Three.js 实现
+        let scene, camera, renderer, controls;
+        let currentStep = 0;
+        let gridDensity = 10;
+        let regionSize = 2;
+        let opacity = 0.7;
+        let currentFunction = 1;
+        let isAnimating = false;
+        let updateTimeout = null;
+        let isUpdating = false;
+        
+        // 3D对象
+        let surface, gridLines = [], boxes = [], regionOutline;
+        
+        const steps = [
+            {
+                title: "步骤 1: 选择函数和积分区域",
+                description: "显示函数曲面 z = f(x,y) 和积分区域 D",
+                formula: "∬_D f(x,y) dA"
+            },
+            {
+                title: "步骤 2: 划分积分区域",
+                description: "将积分区域 D 划分成规则的小矩形网格",
+                formula: "区域划分：D = ∪ Dᵢⱼ，ΔA = Δx × Δy"
+            },
+            {
+                title: "步骤 3: 构造长方体近似",
+                description: "在每个小区域上构造长方体，高度为 f(xᵢ,yⱼ)",
+                formula: "长方体体积 = f(xᵢ,yⱼ) × ΔA"
+            },
+            {
+                title: "步骤 4: 计算黎曼和",
+                description: "所有长方体体积之和逼近积分值",
+                formula: "S_n = ∑∑ f(xᵢ,yⱼ) ΔA"
+            },
+            {
+                title: "步骤 5: 取极限得到积分",
+                description: "当网格越来越细时，黎曼和趋向于积分值",
+                formula: "∬_D f(x,y) dA = lim_{ΔA→0} ∑∑ f(xᵢ,yⱼ) ΔA"
+            },
+            {
+                title: "步骤 6: 几何意义总结",
+                description: "二重积分表示曲面下方的体积",
+                formula: "体积 = ∬_D f(x,y) dA （当 f(x,y) ≥ 0 时）"
+            }
+        ];
+
+        const functions = {
+            1: { expr: (x, y) => Math.max(0, 4 - x*x - y*y), name: "z = 4-x²-y²", color: 0x4facfe },
+            2: { expr: (x, y) => x * y, name: "z = xy", color: 0xff9664 },
+            3: { expr: (x, y) => Math.sin(x) * Math.cos(y), name: "z = sin(x)cos(y)", color: 0x96ff64 }
+        };
+
+        // 初始化 Three.js
+        function initThreeJS() {
+            const container = document.getElementById('threejs-container');
+            
+            // 场景
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf0f8ff);
+            
+            // 相机
+            camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(8, 8, 8);
+            camera.lookAt(0, 0, 0);
+            
+            // 渲染器
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+            
+            // 光照
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(10, 10, 5);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+            
+            // 坐标轴
+            const axesHelper = new THREE.AxesHelper(5);
+            scene.add(axesHelper);
+            
+            // 简单的控制器（鼠标控制）
+            setupMouseControls();
+            
+            // 隐藏加载提示
+            document.getElementById('loading').style.display = 'none';
+            
+            // 创建3D内容
+            create3DContent();
+            
+            // 开始渲染循环
+            animate();
+        }
+
+        // 设置鼠标控制
+        function setupMouseControls() {
+            let isMouseDown = false;
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetRotationX = 0;
+            let targetRotationY = 0;
+            let currentRotationX = 0;
+            let currentRotationY = 0;
+            
+            const container = document.getElementById('threejs-container');
+            
+            container.addEventListener('mousedown', (event) => {
+                isMouseDown = true;
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+            });
+            
+            container.addEventListener('mousemove', (event) => {
+                if (!isMouseDown) return;
+                
+                const deltaX = event.clientX - mouseX;
+                const deltaY = event.clientY - mouseY;
+                
+                targetRotationY += deltaX * 0.01;
+                targetRotationX += deltaY * 0.01;
+                
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+            });
+            
+            container.addEventListener('mouseup', () => {
+                isMouseDown = false;
+            });
+            
+            container.addEventListener('wheel', (event) => {
+                const distance = camera.position.length();
+                const factor = event.deltaY > 0 ? 1.1 : 0.9;
+                const newDistance = Math.max(5, Math.min(20, distance * factor));
+                
+                camera.position.normalize().multiplyScalar(newDistance);
+            });
+            
+            // 平滑旋转动画
+            function updateRotation() {
+                currentRotationX += (targetRotationX - currentRotationX) * 0.1;
+                currentRotationY += (targetRotationY - currentRotationY) * 0.1;
+                
+                const distance = camera.position.length();
+                camera.position.x = distance * Math.sin(currentRotationY) * Math.cos(currentRotationX);
+                camera.position.y = distance * Math.sin(currentRotationX);
+                camera.position.z = distance * Math.cos(currentRotationY) * Math.cos(currentRotationX);
+                camera.lookAt(0, 0, 0);
+                
+                requestAnimationFrame(updateRotation);
+            }
+            updateRotation();
+        }
+
+        // 创建3D内容
+        function create3DContent() {
+            createSurface();
+            createGrid();
+            createRegionOutline();
+            updateStep3D();
+        }
+
+        // 创建函数曲面
+        function createSurface() {
+            if (surface) {
+                scene.remove(surface);
+            }
+            
+            const func = functions[currentFunction];
+            const r = regionSize;
+            const segments = 50;
+            
+            const geometry = new THREE.PlaneGeometry(r * 2, r * 2, segments, segments);
+            const vertices = geometry.attributes.position.array;
+            
+            // 修改顶点位置以创建曲面
+            for (let i = 0; i < vertices.length; i += 3) {
+                const x = vertices[i];
+                const y = vertices[i + 1];
+                vertices[i + 2] = func.expr(x, y);
+            }
+            
+            geometry.attributes.position.needsUpdate = true;
+            geometry.computeVertexNormals();
+            
+            const material = new THREE.MeshLambertMaterial({ 
+                color: func.color,
+                transparent: true,
+                opacity: opacity,
+                side: THREE.DoubleSide
+            });
+            
+            surface = new THREE.Mesh(geometry, material);
+            scene.add(surface);
+        }
+
+        // 创建网格线
+        function createGrid() {
+            // 清除旧网格
+            gridLines.forEach(line => scene.remove(line));
+            gridLines = [];
+            
+            if (currentStep < 1) return;
+            
+            const r = regionSize;
+            const n = gridDensity;
+            const step = (r * 2) / n;
+            
+            const material = new THREE.LineBasicMaterial({ color: 0xff0000, linewidth: 2 });
+            
+            // 水平线
+            for (let i = 0; i <= n; i++) {
+                const y = -r + i * step;
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(-r, y, 0),
+                    new THREE.Vector3(r, y, 0)
+                ]);
+                const line = new THREE.Line(geometry, material);
+                gridLines.push(line);
+                scene.add(line);
+            }
+            
+            // 垂直线
+            for (let i = 0; i <= n; i++) {
+                const x = -r + i * step;
+                const geometry = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(x, -r, 0),
+                    new THREE.Vector3(x, r, 0)
+                ]);
+                const line = new THREE.Line(geometry, material);
+                gridLines.push(line);
+                scene.add(line);
+            }
+        }
+
+        // 创建长方体
+        function createBoxes() {
+            // 清除旧长方体
+            boxes.forEach(box => scene.remove(box));
+            boxes = [];
+            
+            if (currentStep < 2) return;
+            
+            const func = functions[currentFunction];
+            const r = regionSize;
+            const n = gridDensity;
+            const step = (r * 2) / n;
+            
+            const material = new THREE.MeshLambertMaterial({ 
+                color: 0x00ff00,
+                transparent: true,
+                opacity: 0.4
+            });
+            
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    const x = -r + (i + 0.5) * step;
+                    const y = -r + (j + 0.5) * step;
+                    const height = Math.max(0.1, Math.abs(func.expr(x, y)));
+                    
+                    const geometry = new THREE.BoxGeometry(step * 0.9, step * 0.9, height);
+                    const box = new THREE.Mesh(geometry, material);
+                    box.position.set(x, y, height / 2);
+                    
+                    boxes.push(box);
+                    scene.add(box);
+                }
+            }
+        }
+
+        // 创建区域轮廓
+        function createRegionOutline() {
+            if (regionOutline) {
+                scene.remove(regionOutline);
+            }
+            
+            const r = regionSize;
+            const geometry = new THREE.RingGeometry(r - 0.1, r, 0, Math.PI * 2, 64);
+            const material = new THREE.LineBasicMaterial({ color: 0xff0000, linewidth: 3 });
+            
+            const points = [];
+            points.push(new THREE.Vector3(-r, -r, 0));
+            points.push(new THREE.Vector3(r, -r, 0));
+            points.push(new THREE.Vector3(r, r, 0));
+            points.push(new THREE.Vector3(-r, r, 0));
+            points.push(new THREE.Vector3(-r, -r, 0));
+            
+            const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
+            regionOutline = new THREE.Line(lineGeometry, material);
+            scene.add(regionOutline);
+        }
+
+        // 渲染循环
+        function animate() {
+            requestAnimationFrame(animate);
+            renderer.render(scene, camera);
+        }
+
+        // 更新步骤显示
+        function updateStepDisplay() {
+            document.getElementById('step-title').textContent = steps[currentStep].title;
+            document.getElementById('step-description').textContent = steps[currentStep].description;
+            document.getElementById('currentFormula').textContent = steps[currentStep].formula;
+            
+            // 更新进度条
+            const progress = ((currentStep + 1) / steps.length) * 100;
+            document.getElementById('step-progress').style.width = progress + '%';
+            
+            document.getElementById('prevStep').disabled = currentStep === 0;
+            document.getElementById('nextStep').disabled = currentStep === steps.length - 1;
+            
+            updateStep3D();
+        }
+
+        // 更新3D视图
+        function updateStep3D() {
+            switch (currentStep) {
+                case 0: // 只显示曲面
+                    if (surface) surface.visible = true;
+                    if (regionOutline) regionOutline.visible = true;
+                    gridLines.forEach(line => line.visible = false);
+                    boxes.forEach(box => box.visible = false);
+                    break;
+                case 1: // 显示网格
+                    if (surface) surface.visible = true;
+                    if (regionOutline) regionOutline.visible = true;
+                    createGrid();
+                    boxes.forEach(box => box.visible = false);
+                    break;
+                case 2:
+                case 3: // 显示长方体
+                    if (surface) surface.visible = true;
+                    gridLines.forEach(line => line.visible = true);
+                    createBoxes();
+                    break;
+                default:
+                    if (surface) surface.visible = true;
+                    gridLines.forEach(line => line.visible = true);
+                    boxes.forEach(box => box.visible = true);
+                    break;
+            }
+        }
+
+        // 更新网格信息
+        function updateGridInfo() {
+            const totalCells = gridDensity * gridDensity;
+            const cellArea = (4 * regionSize * regionSize) / totalCells;
+            const totalArea = 4 * regionSize * regionSize;
+            
+            document.getElementById('gridInfo').textContent = `${gridDensity}×${gridDensity} = ${totalCells} 小区域`;
+            document.getElementById('areaInfo').textContent = cellArea.toFixed(3);
+            document.getElementById('totalAreaInfo').textContent = totalArea.toFixed(2);
+        }
+
+        // 计算积分近似值
+        function calculateIntegral() {
+            const func = functions[currentFunction];
+            const r = regionSize;
+            const n = gridDensity;
+            const step = (r * 2) / n;
+            const dA = step * step;
+            
+            let sum = 0;
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    const x = -r + (i + 0.5) * step;
+                    const y = -r + (j + 0.5) * step;
+                    
+                    // 对于函数1，只在圆形区域内积分
+                    if (currentFunction === 1 && x*x + y*y <= 4) {
+                        sum += func.expr(x, y) * dA;
+                    } else if (currentFunction !== 1) {
+                        sum += func.expr(x, y) * dA;
+                    }
+                }
+            }
+            
+            document.getElementById('integralResult').textContent = `V ≈ ${sum.toFixed(2)}`;
+        }
+
+        // 更新函数
+        function updateFunction(funcType) {
+            currentFunction = funcType;
+            
+            // 更新函数按钮状态
+            document.querySelectorAll('.function-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.func == funcType) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            debouncedUpdate();
+        }
+
+        // 动画效果
+        function startAnimation() {
+            if (isAnimating) {
+                isAnimating = false;
+                document.getElementById('animateBtn').textContent = '▶️ 动画';
+                return;
+            }
+            
+            isAnimating = true;
+            document.getElementById('animateBtn').textContent = '⏸️ 停止';
+            
+            let step = 0;
+            const animationInterval = setInterval(() => {
+                if (!isAnimating || step >= steps.length) {
+                    clearInterval(animationInterval);
+                    isAnimating = false;
+                    document.getElementById('animateBtn').textContent = '▶️ 动画';
+                    return;
+                }
+                
+                currentStep = step;
+                updateStepDisplay();
+                step++;
+            }, 2000);
+        }
+
+        // 防抖函数
+        function debounce(func, wait) {
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(updateTimeout);
+                    func(...args);
+                };
+                clearTimeout(updateTimeout);
+                updateTimeout = setTimeout(later, wait);
+            };
+        }
+
+        // 更新函数（防抖版本）
+        const debouncedUpdate = debounce(() => {
+            if (!isUpdating) {
+                isUpdating = true;
+                createSurface();
+                createGrid();
+                createBoxes();
+                createRegionOutline();
+                updateStep3D();
+                updateGridInfo();
+                calculateIntegral();
+                isUpdating = false;
+            }
+        }, 300);
+
+        // 窗口大小调整
+        function onWindowResize() {
+            const container = document.getElementById('threejs-container');
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // 页面加载完成后初始化
+        window.onload = function() {
+            initThreeJS();
+            
+            // 事件监听器
+            document.getElementById('prevStep').addEventListener('click', function() {
+                if (currentStep > 0) {
+                    currentStep--;
+                    updateStepDisplay();
+                }
+            });
+
+            document.getElementById('nextStep').addEventListener('click', function() {
+                if (currentStep < steps.length - 1) {
+                    currentStep++;
+                    updateStepDisplay();
+                }
+            });
+
+            document.getElementById('resetDemo').addEventListener('click', function() {
+                currentStep = 0;
+                gridDensity = 10;
+                regionSize = 2;
+                opacity = 0.7;
+                currentFunction = 1;
+                isAnimating = false;
+                
+                document.getElementById('gridSlider').value = 10;
+                document.getElementById('regionSlider').value = 2;
+                document.getElementById('opacitySlider').value = 0.7;
+                document.getElementById('gridValue').textContent = '10';
+                document.getElementById('regionValue').textContent = '2.0';
+                document.getElementById('opacityValue').textContent = '0.7';
+                document.getElementById('animateBtn').textContent = '▶️ 动画';
+                
+                updateFunction(1);
+                updateStepDisplay();
+                updateGridInfo();
+                calculateIntegral();
+            });
+
+            document.getElementById('animateBtn').addEventListener('click', startAnimation);
+
+            // 网格密度滑块
+            document.getElementById('gridSlider').addEventListener('input', function() {
+                gridDensity = parseInt(this.value);
+                document.getElementById('gridValue').textContent = gridDensity;
+                debouncedUpdate();
+            });
+
+            // 积分区域大小滑块
+            document.getElementById('regionSlider').addEventListener('input', function() {
+                regionSize = parseFloat(this.value);
+                document.getElementById('regionValue').textContent = regionSize.toFixed(1);
+                debouncedUpdate();
+            });
+
+            // 透明度滑块
+            document.getElementById('opacitySlider').addEventListener('input', function() {
+                opacity = parseFloat(this.value);
+                document.getElementById('opacityValue').textContent = opacity.toFixed(1);
+                
+                if (surface && surface.material) {
+                    surface.material.opacity = opacity;
+                }
+            });
+
+            // 函数选择按钮
+            document.querySelectorAll('.function-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    updateFunction(parseInt(this.dataset.func));
+                });
+            });
+
+            // 窗口大小调整
+            window.addEventListener('resize', onWindowResize);
+
+            // 初始化显示
+            setTimeout(() => {
+                updateStepDisplay();
+                updateGridInfo();
+                calculateIntegral();
+            }, 500);
+        };
+    </script>
+</body>
+</html>
